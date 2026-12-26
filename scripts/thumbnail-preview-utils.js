@@ -147,6 +147,13 @@ const DIGIT_ADVANCE = 6;
 const EXP_LEVEL = '15';
 const EXP_LEVEL_Y = 14;
 const EXP_LEVEL_COLOR = [0x80, 0xff, 0x20];
+
+// The vanilla crosshair cell in icons.png: 16x16 base units at 0,0, transparent background.
+// Drawn at 4x, centred on the strip's midpoint so it sits above the level digits, in the
+// gap between the armour row and the hunger row.
+const CROSSHAIR_SIZE = 16;
+const CROSSHAIR_X = Math.round((HUD_WIDTH - CROSSHAIR_SIZE) / 2);
+const CROSSHAIR_Y = 0;
 const STACK_COUNT_COLOR = [0xff, 0xff, 0xff];
 
 const HOTBAR_ITEMS = [
@@ -305,6 +312,7 @@ async function generateCoverFromOutputDir(outputDir, outputFile = 'cover.png') {
   }
 
   if (icons) {
+    drawSprite(target, icons, 0, 0, CROSSHAIR_SIZE, CROSSHAIR_SIZE, CROSSHAIR_X, CROSSHAIR_Y);
     for (let i = 0; i < 10; i++) {
       drawSprite(target, icons, 16, 9, 9, 9, 1 + i * 8, ARMOR_ROW_Y);
       drawSprite(target, icons, 34, 9, 9, 9, 1 + i * 8, ARMOR_ROW_Y);

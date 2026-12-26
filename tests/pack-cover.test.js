@@ -14,6 +14,7 @@ const SCALE = 4;
 // oracle for the layout below.
 const SPRITES = {
   icons: [
+    { rect: [0, 0, 16, 16], color: [1, 2, 3, 255] },          // crosshair cell
     { rect: [16, 0, 9, 9], color: [255, 0, 0, 255] },        // heart container
     { rect: [52, 0, 9, 9], color: [255, 0, 255, 255] },      // full heart
     { rect: [16, 9, 9, 9], color: [255, 255, 0, 255] },      // armor container
@@ -134,6 +135,10 @@ test('HUD rows land on the Minecraft 1.8 layout', async () => {
 
   // Armor row occupies y 0..8, hearts y 10..18, hunger right-aligned on the same row.
   assert.deepEqual(cover.at(5, 4), [0, 255, 0, 255]);      // armor, full sprite over container
+  // Crosshair sits above the level digits, in the gap right of the armour row.
+  assert.deepEqual(cover.at(85, 4), [1, 2, 3, 255]);
+  assert.deepEqual(cover.at(82, 4), [0x87, 0xCE, 0xEB, 255]);
+  assert.deepEqual(cover.at(99, 4), [0x87, 0xCE, 0xEB, 255]);
   assert.deepEqual(cover.at(5, 14), [255, 0, 255, 255]);   // heart, full sprite over container
   assert.deepEqual(cover.at(176, 14), [255, 128, 0, 255]); // hunger, full sprite over container
   assert.deepEqual(cover.at(5, 9), [0x87, 0xCE, 0xEB, 255]); // gap between the armor and heart rows
@@ -199,6 +204,25 @@ test('a pack with no HUD textures at all still yields a cover from the vanilla f
   // The vanilla sprite atlases were used: armor row and hotbar row are painted.
   assert.notDeepEqual(cover.at(5, 4), [0x87, 0xCE, 0xEB, 255]);
   assert.notDeepEqual(cover.at(30, 47), [0x87, 0xCE, 0xEB, 255]);
+  // The vanilla crosshair at cell (7,7) lands above the level digits.
+  assert.deepEqual(cover.at(90, 7), [255, 255, 255, 255]);
+});
+
+test('the crosshair keeps its transparent background over the sky strip', async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'vale-cover-crosshair-'));
+  try {
+    // Only two inked pixels inside the 16x16 cell; the corners stay transparent.
+    await fs.promises.writeFile(path.join(dir, 'icons.png'), await paintRects(256, 256, [
+      { rect: [7, 7, 2, 2], color: [255, 255, 255, 255] },
+    ]));
+    await generateCoverFromOutputDir(dir);
+    const cover = await readCover(dir);
+    assert.deepEqual(cover.at(90, 7), [255, 255, 255, 255]);
+    assert.deepEqual(cover.at(83, 0), [0x87, 0xCE, 0xEB, 255]);
+    assert.deepEqual(cover.at(98, 15), [0x87, 0xCE, 0xEB, 255]);
+  } finally {
+    await fs.promises.rm(dir, { recursive: true, force: true });
+  }
 });
 
 test('a high-resolution atlas produces the same cover as its vanilla-size twin', async () => {
@@ -228,7 +252,7 @@ test('a high-resolution atlas produces the same cover as its vanilla-size twin',
   const hd = await readCover(scaled);
 
   assert.equal(hd.width, vanilla.width);
-  for (const point of [[5, 4], [5, 14], [176, 14], [10, 22], [30, 47], [10, 37], [51, 37], [171, 37]]) {
+  for (const point of [[5, 4], [5, 14], [176, 14], [90, 7], [10, 22], [30, 47], [10, 37], [51, 37], [171, 37]]) {
     assert.deepEqual(hd.at(...point), vanilla.at(...point), `pixel ${point.join(',')} matches the vanilla-size render`);
   }
 });

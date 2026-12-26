@@ -10,7 +10,7 @@ const VALE_COVER_FILE = 'cover-hud-v1.png';
 // Cloudflare caches the asset host for hours, and the cover object keeps a stable name so
 // a publish overwrites it in place. The query is the build-level cache buster: bump it
 // whenever cover content changes, and every page starts asking for the new bytes.
-const VALE_COVER_VERSION = '2';
+const VALE_COVER_VERSION = '3';
 
 function valeCoverUrl(url) {
   const rewritten = String(url).replace(/\/cover(?:-hud-v\d+)?\.png(?:[?#].*)?$/, '/' + VALE_COVER_FILE);

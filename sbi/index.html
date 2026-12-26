@@ -3,34 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VALE - Search by Image</title>
+  <title>VALE - search by image</title>
   <link rel="icon" type="image/png" href="/favicon.png">
-  <link rel="stylesheet" href="/assets/css/style.css?v=48">
+  <link rel="stylesheet" href="/assets/css/style.css?v=55">
 </head>
 <body class="sbi-page">
   <header class="sbi-header">
     <a href="/" class="logo" target="_blank" rel="noopener noreferrer">VALE</a>
     <nav class="sbi-nav">
-      <a href="/sbi/history/" class="nav-btn nav-icon-btn history-btn" title="Search history" aria-label="Search history" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></a>
+      <a href="/sbi/history/" class="nav-btn nav-icon-btn history-btn" title="search history" aria-label="search history" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></a>
     </nav>
   </header>
 
   <div class="sbi-container">
-    <h2 class="sbi-title">Search by Image</h2>
+    <h2 class="sbi-title">search by image</h2>
     <div class="sbi-preset">
-      <div class="sbi-preset-label">Scale Preset</div>
+      <div class="sbi-preset-label">scale preset</div>
       <div class="sbi-preset-btns">
-        <button class="sbi-preset-btn active" data-preset="large">Large</button>
-        <button class="sbi-preset-btn" data-preset="small">Small</button>
+        <button class="sbi-preset-btn active" data-preset="large">large</button>
+        <button class="sbi-preset-btn" data-preset="small">small</button>
         <div class="sbi-preset-tooltip">
-          <button class="sbi-preset-btn" data-preset="auto">Auto-Detect</button>
-          <span class="sbi-tooltip">Unstable</span>
+          <button class="sbi-preset-btn" data-preset="auto">auto-detect</button>
+          <span class="sbi-tooltip">unstable</span>
         </div>
       </div>
     </div>
 
     <div class="sbi-upload" id="sbi-upload">
-      <p class="sbi-upload-text">Drag &amp; drop, click, or paste a screenshot</p>
+      <p class="sbi-upload-text">drag &amp; drop, click, or paste a screenshot</p>
       <input type="file" id="sbi-file" accept="image/*" hidden>
       <img id="sbi-cropbox-image" class="sbi-cropbox-image" alt="" hidden>
       <div id="sbi-cropbox-overlay" class="sbi-cropbox-overlay" hidden></div>
@@ -38,17 +38,17 @@
 
     <div class="sbi-controls">
       <div class="sbi-actions">
-        <button class="sbi-action-btn" id="sbi-search-btn" disabled>Search</button>
-        <button class="sbi-action-btn" id="sbi-clear-btn" disabled>Clear</button>
+        <button class="sbi-action-btn" id="sbi-search-btn" disabled>search</button>
+        <button class="sbi-action-btn" id="sbi-clear-btn" disabled>clear</button>
       </div>
       <label class="sbi-auto-label">
-        <input type="checkbox" id="sbi-auto-search"> Auto-Search
+        <input type="checkbox" id="sbi-auto-search"> auto-search
       </label>
     </div>
 
     <div class="sbi-progress" id="sbi-progress" hidden>
       <div class="sbi-spinner"></div>
-      <p>Analyzing...</p>
+      <p>analyzing...</p>
     </div>
 
     <div class="sbi-preview" id="sbi-preview" hidden>
@@ -61,54 +61,54 @@
     </div>
 
     <div class="sbi-mode-toggle" id="sbi-mode-toggle" hidden>
-      <button class="sbi-mode-btn active" data-mode="lite">LITE</button>
-      <button class="sbi-mode-btn" data-mode="full">FULL</button>
+      <button class="sbi-mode-btn active" data-mode="lite">lite</button>
+      <button class="sbi-mode-btn" data-mode="full">full</button>
     </div>
 
     <div class="sbi-results" id="sbi-results" hidden></div>
 
     <details class="sbi-crops" id="sbi-crops" hidden>
-      <summary>Cropped Regions</summary>
+      <summary>cropped regions</summary>
       <div class="sbi-crops-body">
         <div class="sbi-crops-section">
-          <div class="sbi-crops-section-title">I. GUI</div>
+          <div class="sbi-crops-section-title">i. gui</div>
           <div class="sbi-crops-grid">
             <div class="sbi-crop-card">
-              <div class="sbi-crop-label">Armor</div>
+              <div class="sbi-crop-label">armor</div>
               <canvas id="sbi-crop-armor"></canvas>
             </div>
             <div class="sbi-crop-card">
-              <div class="sbi-crop-label">Health</div>
+              <div class="sbi-crop-label">health</div>
               <canvas id="sbi-crop-health"></canvas>
             </div>
             <div class="sbi-crop-card">
-              <div class="sbi-crop-label">Hunger</div>
+              <div class="sbi-crop-label">hunger</div>
               <canvas id="sbi-crop-hunger"></canvas>
             </div>
             <div class="sbi-crop-card">
-              <div class="sbi-crop-label">Hotbar</div>
+              <div class="sbi-crop-label">hotbar</div>
               <canvas id="sbi-crop-hotbar"></canvas>
             </div>
           </div>
         </div>
 
         <div class="sbi-crops-section">
-          <div class="sbi-crops-section-title">II. Items</div>
+          <div class="sbi-crops-section-title">ii. items</div>
           <div class="sbi-crops-grid">
             <div class="sbi-crop-card sbi-crop-square">
-              <div class="sbi-crop-label">Diamond Sword</div>
+              <div class="sbi-crop-label">diamond sword</div>
               <canvas id="sbi-crop-ds"></canvas>
             </div>
             <div class="sbi-crop-card sbi-crop-square">
-              <div class="sbi-crop-label">Ender Pearl</div>
+              <div class="sbi-crop-label">ender pearl</div>
               <canvas id="sbi-crop-ep"></canvas>
             </div>
             <div class="sbi-crop-card sbi-crop-square">
-              <div class="sbi-crop-label">Splash Healing Potion</div>
+              <div class="sbi-crop-label">splash healing potion</div>
               <canvas id="sbi-crop-hl"></canvas>
             </div>
             <div class="sbi-crop-card sbi-crop-square">
-              <div class="sbi-crop-label">Food</div>
+              <div class="sbi-crop-label">food</div>
               <canvas id="sbi-crop-food"></canvas>
             </div>
           </div>
@@ -117,7 +117,7 @@
     </details>
 
     <details class="sbi-debug" id="sbi-debug" hidden>
-      <summary>Diagnostics</summary>
+      <summary>diagnostics</summary>
       <div class="sbi-debug-meta" id="sbi-debug-meta"></div>
       <div class="sbi-slot-types-line" id="sbi-debug-slot-types"></div>
       <div id="sbi-debug-tip" class="sbi-debug-tip" hidden></div>
@@ -126,13 +126,13 @@
           <thead>
             <tr>
               <th>#</th>
-              <th>Pack</th>
-              <th>Total</th>
-              <th>Slot</th>
-              <th>Widget</th>
-              <th>HP</th>
-              <th>Hun</th>
-              <th>Arm</th>
+              <th>pack</th>
+              <th>total</th>
+              <th>slot</th>
+              <th>widget</th>
+              <th>hp</th>
+              <th>hun</th>
+              <th>arm</th>
             </tr>
           </thead>
           <tbody id="sbi-debug-body"></tbody>
@@ -141,35 +141,35 @@
     </details>
 
     <details class="sbi-breakdown" id="sbi-breakdown">
-      <summary>Scoring Weights</summary>
+      <summary>scoring weights</summary>
       <div class="sbi-breakdown-body" id="sbi-breakdown-body"></div>
     </details>
 
     <div class="sbi-search-wrap" id="sbi-search-wrap" hidden>
-      <div class="sbi-search-title">Search Scores</div>
-      <input class="sbi-search-input" id="sbi-search-input" type="search" placeholder="Search pack name, e.g. Eum3 Blue Revamp" autocomplete="off" spellcheck="false">
-      <div class="sbi-search-meta" id="sbi-search-meta">Upload a screenshot to search current scores.</div>
+      <div class="sbi-search-title">search scores</div>
+      <input class="sbi-search-input" id="sbi-search-input" type="search" placeholder="search pack name, e.g. Eum3 Blue Revamp" autocomplete="off" spellcheck="false">
+      <div class="sbi-search-meta" id="sbi-search-meta">upload a screenshot to search current scores.</div>
       <div class="sbi-slot-types-line" id="sbi-search-slot-types" hidden></div>
       <div id="sbi-search-tip" class="sbi-debug-tip sbi-search-tip" hidden></div>
       <div class="sbi-search-results" id="sbi-search-results" hidden></div>
     </div>
 
     <div class="sbi-tools-card">
-      <div class="sbi-tools-title">Actions</div>
+      <div class="sbi-tools-title">actions</div>
       <div class="sbi-tools-actions">
-        <button class="sbi-action-btn sbi-search-export-btn" id="sbi-export-md-btn" disabled>Export Top 10 Markdown</button>
-        <button class="sbi-action-btn sbi-debug-toggle-btn" id="sbi-debug-toggle-btn">Debug Mode: OFF</button>
+        <button class="sbi-action-btn sbi-search-export-btn" id="sbi-export-md-btn" disabled>export top 10 markdown</button>
+        <button class="sbi-action-btn sbi-debug-toggle-btn" id="sbi-debug-toggle-btn">debug mode: off</button>
       </div>
     </div>
   </div>
 
   <footer>
-    <p>VALE Project</p>
+    <p><span class="brand">VALE</span> project</p>
   </footer>
 
-  <script src="/assets/js/auth.js?v=6"></script>
-  <script src="/assets/js/asset-base.js?v=2"></script>
-  <script src="/assets/js/sbi-engine.js?v=118"></script>
-  <script src="/assets/js/sbi.js?v=120"></script>
+  <script src="/assets/js/auth.js?v=7"></script>
+  <script src="/assets/js/asset-base.js?v=4"></script>
+  <script src="/assets/js/sbi-engine.js?v=123"></script>
+  <script src="/assets/js/sbi.js?v=123"></script>
 </body>
 </html>
