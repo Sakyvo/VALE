@@ -153,7 +153,9 @@ const EXP_LEVEL_COLOR = [0x80, 0xff, 0x20];
 // gap between the armour row and the hunger row.
 const CROSSHAIR_SIZE = 16;
 const CROSSHAIR_X = Math.round((HUD_WIDTH - CROSSHAIR_SIZE) / 2);
-const CROSSHAIR_Y = 0;
+const CROSSHAIR_Y = -1;
+const CROSSHAIR_DARK_MAX = 16;
+const CROSSHAIR_DARK_BACKDROP_RATIO = 0.2;
 const STACK_COUNT_COLOR = [0xff, 0xff, 0xff];
 
 const HOTBAR_ITEMS = [
@@ -289,6 +291,44 @@ function drawText(target, font, text, x, y, color) {
   }
 }
 
+// Extract the crosshair cell from an icons atlas. Some packs paint the cell on an
+// opaque black square (the in-game crosshair is inverted/XOR-blended, so the atlas
+// carries black behind the white cross). Strip such a dark backdrop so only the
+// crosshair ink lands on the sky strip.
+function extractCrosshair(atlas) {
+  const scale = atlas.width / 256;
+  const size = Math.round(CROSSHAIR_SIZE * scale);
+  const data = Buffer.alloc(size * size * 4);
+  let dark = 0;
+  let ink = 0;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const si = (y * atlas.width + x) * 4;
+      const di = (y * size + x) * 4;
+      data[di] = atlas.data[si];
+      data[di + 1] = atlas.data[si + 1];
+      data[di + 2] = atlas.data[si + 2];
+      data[di + 3] = atlas.data[si + 3];
+      if (data[di + 3] === 0) continue;
+      if (Math.max(data[di], data[di + 1], data[di + 2]) <= CROSSHAIR_DARK_MAX) dark++;
+      else ink++;
+    }
+  }
+  // A dark backdrop is only stripped when the cell also carries non-dark ink;
+  // a black crosshair on a transparent cell is kept as drawn.
+  if (ink > 0 && dark / (size * size) >= CROSSHAIR_DARK_BACKDROP_RATIO) {
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] !== 0 && Math.max(data[i], data[i + 1], data[i + 2]) <= CROSSHAIR_DARK_MAX) {
+        data[i] = 0;
+        data[i + 1] = 0;
+        data[i + 2] = 0;
+        data[i + 3] = 0;
+      }
+    }
+  }
+  return { data, width: size, height: size };
+}
+
 async function generateCoverFromOutputDir(outputDir, outputFile = 'cover.png') {
   const [icons, widgets, font] = await Promise.all([
     loadSprite(outputDir, ['icons.png'], 'gui', SPRITE_CAPS.atlas),
@@ -312,7 +352,13 @@ async function generateCoverFromOutputDir(outputDir, outputFile = 'cover.png') {
   }
 
   if (icons) {
-    drawSprite(target, icons, 0, 0, CROSSHAIR_SIZE, CROSSHAIR_SIZE, CROSSHAIR_X, CROSSHAIR_Y);
+    const crosshair = extractCrosshair(icons);
+    blit(
+      target, crosshair,
+      0, 0, crosshair.width, crosshair.height,
+      CROSSHAIR_X * COVER_SCALE, CROSSHAIR_Y * COVER_SCALE,
+      CROSSHAIR_SIZE * COVER_SCALE, CROSSHAIR_SIZE * COVER_SCALE,
+    );
     for (let i = 0; i < 10; i++) {
       drawSprite(target, icons, 16, 9, 9, 9, 1 + i * 8, ARMOR_ROW_Y);
       drawSprite(target, icons, 34, 9, 9, 9, 1 + i * 8, ARMOR_ROW_Y);

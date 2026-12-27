@@ -17,8 +17,10 @@ A Minecraft 1.8 HUD strip, 182x49 base units rendered at 4x = 728x196, solid
 `#87CEEB` background, single frame:
 
 - Armor row: 10 icons (`icons.png` 16,9 container + 34,9 full).
-- Crosshair: `icons.png` 0,0 16x16 (transparent background) drawn at base 83,0, centred
-  above the level digits and to the right of the armour row.
+- Crosshair: `icons.png` 0,0 16x16 drawn at base 83,-1 (one base pixel above the
+  strip edge), centred above the level digits and to the right of the armour row.
+  When the cell carries an opaque near-black backdrop covering at least a fifth of the cell
+  and non-dark ink, those dark pixels are stripped and only the crosshair ink is composited over the sky.
 - Status row: 10 hearts (`icons.png` 16,0 + 34,0), the experience level `15` drawn
   centered in the pack's own `ascii.png` font (experience green with a 1px black
   shadow), 10 hunger icons (`icons.png` 16,27 + 34,27).
@@ -35,8 +37,8 @@ it.
 
 - The cover depends on this texture set: `icons.png`, `widgets.png`, `ascii.png`, the
   nine item textures and the potion overlay/bottle textures. A missing texture falls
-  back to `Default_Texture`; the crosshair shares the `icons.png` fallback and is
-  alpha-composited over the sky background. A missing potion product is composed in memory from the
+  back to `Default_Texture`; the crosshair shares the `icons.png` fallback, strips a dark
+  opaque backdrop, and is alpha-composited over the sky background. A missing potion product is composed in memory from the
   pack's own components and then vanilla ones, so the hotbar never shows an empty slot.
   An archive that genuinely carries no such entry yields a vanilla texture; that is a
   correct outcome, not a gap to repair.
