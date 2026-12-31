@@ -63,7 +63,7 @@ class ArmorViewer {
     btn.className = 'armor-toggle-btn';
     const paint = () => {
       btn.innerHTML = this.autoRotate ? PAUSE_ICON : PLAY_ICON;
-      const action = this.autoRotate ? 'Pause rotation' : 'Play rotation';
+      const action = this.autoRotate ? 'pause rotation' : 'play rotation';
       btn.title = action;
       btn.setAttribute('aria-label', action);
     };
@@ -252,7 +252,8 @@ class ArmorViewer {
       this.group.add(lBoot);
     }
 
-    this.group.rotation.x = 0.1;
+    // Tilt the model upward so the helmet top face is visible in the default view.
+    this.group.rotation.x = 0.35;
     this.group.rotation.y = -Math.PI / 2;
   }
 

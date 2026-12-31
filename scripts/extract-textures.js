@@ -510,6 +510,31 @@ async function renderSkinFront(skinPath, targetHeight) {
     .toBuffer();
 }
 
+let craftingFontReady = false;
+
+function renderCraftingLabel(targetHeight, color = [64, 64, 64]) {
+  const { createCanvas, GlobalFonts } = require('@napi-rs/canvas');
+  if (!craftingFontReady) {
+    const registered = GlobalFonts.registerFromPath(
+      path.join(__dirname, '..', 'assets', 'fonts', 'minecraft-ae.woff2'),
+      'ValeMinecraftAE'
+    );
+    if (!registered) throw new Error('failed to register Minecraft AE label font');
+    craftingFontReady = true;
+  }
+  const fontSize = Math.max(1, Math.round(targetHeight));
+  const probe = createCanvas(1, 1).getContext('2d');
+  probe.font = `${fontSize}px ValeMinecraftAE`;
+  const width = Math.max(1, Math.ceil(probe.measureText('Crafting').width));
+  const canvas = createCanvas(width, fontSize);
+  const ctx = canvas.getContext('2d');
+  ctx.font = `${fontSize}px ValeMinecraftAE`;
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
+  ctx.fillText('Crafting', 0, 0);
+  return canvas.toBuffer('image/png');
+}
+
 // 生成带暗化背景的背包预览图 inv.png
 async function generateInventoryPreview(inventoryPath, outputDir) {
   try {
@@ -521,29 +546,15 @@ async function generateInventoryPreview(inventoryPath, outputDir) {
     const cropW = Math.round(176 * scale);
     const cropH = Math.round(166 * scale);
 
-    // 在 inventory 裁剪图上合成 Crafting 文字（在缩放之前）
-    const invCropComposites = [];
+    // "Crafting" 标签使用站点 Minecraft AE 字体，位置 (256-base): 约 (86,16)
+    const textBuf = renderCraftingLabel(Math.round(8 * scale));
+    const textX = Math.round(86 * scale);
+    const textY = Math.round(16 * scale);
 
-    // "Crafting" 文字 - 位置 (256-base): 约 (86,16)
-    const asciiPath = path.join(outputDir, 'ascii.png');
-    if (fs.existsSync(asciiPath)) {
-      const textBuf = await renderMcText(asciiPath, 'Crafting', Math.round(8 * scale));
-      const textX = Math.round(86 * scale);
-      const textY = Math.round(16 * scale);
-      invCropComposites.push({ input: textBuf, left: textX, top: textY, blend: 'over' });
-    }
-
-    let inventoryCrop;
-    if (invCropComposites.length > 0) {
-      inventoryCrop = await sharp(inventoryPath)
-        .extract({ left: 0, top: 0, width: cropW, height: cropH })
-        .composite(invCropComposites)
-        .toBuffer();
-    } else {
-      inventoryCrop = await sharp(inventoryPath)
-        .extract({ left: 0, top: 0, width: cropW, height: cropH })
-        .toBuffer();
-    }
+    const inventoryCrop = await sharp(inventoryPath)
+      .extract({ left: 0, top: 0, width: cropW, height: cropH })
+      .composite([{ input: textBuf, left: textX, top: textY, blend: 'over' }])
+      .toBuffer();
 
     // 创建方形画布 (512x512)
     const canvasSize = 512;
@@ -563,8 +574,10 @@ async function generateInventoryPreview(inventoryPath, outputDir) {
     const destX = Math.round((canvasSize - destW) / 2);
     const destY = Math.round((canvasSize - destH) / 2);
 
+    // fit: 'fill' 保证 176x166 的完整裁剪（含最右列边框线）映射到目标框，
+    // 默认 cover 在宽高比取整时会裁掉 1px 右边线。
     const resizedInventory = await sharp(inventoryCrop)
-      .resize(destW, destH, { kernel: 'nearest' })
+      .resize(destW, destH, { kernel: 'nearest', fit: 'fill' })
       .toBuffer();
 
     const gradientSvg = `
@@ -760,6 +773,7 @@ if (require.main === module) {
 
 module.exports = {
   renderMcText,
+  generateInventoryPreview,
   main,
   parseArgs,
   upsertExtraction,

@@ -65,9 +65,17 @@ it.
   references it is deployed. `node scripts/upload-assets-all.js --covers-only` does this;
   the default asset pass skips registered packs and would leave old covers in place.
 - On pack detail pages, display the cover immediately below `.sub-card` at its intrinsic
-  aspect ratio. It replaces the GUI preview in the visible layout. Keep
-  `.texture-grid.preview-card` and the armor viewer canvas unchanged. Hide the `inv.png`
-  preview for now without deleting the extracted file.
+  aspect ratio, matching the homepage HUD preview. Keep `.texture-grid.preview-card`, the
+  armor viewer canvas and the `inv.png` inventory preview card visible; the failed GUI
+  preview is removed.
+- `inv.png` is generated from `thumbnails/<pack>/inventory.png`: crop the 176x166 base
+  region, composite the `Crafting` label with the repository-hosted Minecraft AE Bold
+  subset (`assets/fonts/minecraft-ae.woff2`) instead of the pack's `ascii.png`, then
+  resample into the 512x512 card with `fit: 'fill'` so the 1px right frame border is not
+  cropped by an aspect rounding fit. Rebuild local masters with
+  `node scripts/rebuild-inventory-previews.js` and publish with
+  `node scripts/upload-assets-all.js --inv-only`; the detail URL carries
+  `VALE_INV_VERSION` as its cache buster.
 - Backfilling a texture that was never extracted reads the remote archive with HTTP
   range requests and inflates only that entry. Archives are not downloaded whole to
   obtain one file.

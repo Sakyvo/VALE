@@ -15,7 +15,7 @@ const path = require('node:path');
 const sharp = require('sharp');
 const { createAssetRemote } = require('./lib/asset-remote');
 const { planDisplayAsset } = require('./lib/display-assets');
-const { VALE_COVER_FILE } = require('../assets/js/asset-base');
+const { VALE_COVER_FILE, VALE_INV_FILE } = require('../assets/js/asset-base');
 const { generateCoverFromOutputDir } = require('./thumbnail-preview-utils');
 const crypto = require('node:crypto');
 
@@ -28,16 +28,19 @@ function fail(message) {
 }
 
 function parseArgs(argv) {
-  const out = { limit: 0, concurrency: 4, packs: [], coversOnly: false, verifyOnly: false };
+  const out = { limit: 0, concurrency: 4, packs: [], coversOnly: false, invOnly: false, verifyOnly: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--covers-only') out.coversOnly = true;
-    else if (arg === '--verify-only') { out.coversOnly = true; out.verifyOnly = true; }
+    else if (arg === '--inv-only') out.invOnly = true;
+    else if (arg === '--verify-only') out.verifyOnly = true;
     else if (arg === '--limit') out.limit = Number(argv[++i]);
     else if (arg === '--concurrency') out.concurrency = Number(argv[++i]);
     else if (arg === '--pack') out.packs.push(argv[++i]);
     else fail(`unknown argument: ${arg}`);
   }
+  if (out.coversOnly && out.invOnly) fail('choose either --covers-only or --inv-only');
+  if (out.verifyOnly && !out.coversOnly && !out.invOnly) out.coversOnly = true;
   return out;
 }
 
@@ -92,6 +95,20 @@ function selectCoverTargets(items, requested) {
   return requested.length ? ids.filter(id => requested.includes(id)) : ids;
 }
 
+async function uploadInventoryPreview(remote, packId, verifyOnly = false, mastersDir = MASTERS_DIR) {
+  const sourceDir = path.join(mastersDir, packId);
+  const file = path.join(sourceDir, VALE_INV_FILE);
+  const body = fs.readFileSync(file);
+  const meta = await sharp(body).metadata();
+  if (meta.width !== 512 || meta.height !== 512) throw new Error(`Invalid inventory preview geometry: ${packId}`);
+  const expected = crypto.createHash('md5').update(body).digest('hex');
+  const result = verifyOnly ? { skipped: true }
+    : await remote.uploadAsset({ pack: packId, file: VALE_INV_FILE, body, contentType: 'image/png' });
+  const actual = await remote.headAsset(packId, VALE_INV_FILE);
+  if (!actual || actual.etag !== expected || actual.size !== body.length) throw new Error(`Inventory preview verification failed: ${packId}`);
+  return { packId, uploaded: result.skipped ? 0 : 1, skipped: result.skipped ? 1 : 0 };
+}
+
 async function uploadCover(remote, packId, verifyOnly = false, mastersDir = MASTERS_DIR) {
   const sourceDir = path.join(mastersDir, packId);
   const file = path.join(sourceDir, VALE_COVER_FILE);
@@ -131,7 +148,7 @@ async function main() {
   let packIds = opts.packs.length
     ? opts.packs
     : fs.readdirSync(MASTERS_DIR).filter(d => fs.statSync(path.join(MASTERS_DIR, d)).isDirectory());
-  const pending = opts.coversOnly
+  const pending = (opts.coversOnly || opts.invOnly)
     ? selectCoverTargets(JSON.parse(fs.readFileSync('data/index.json', 'utf8')).items, opts.packs)
     : packIds.filter(id => !registered.has(id));
   const targets = opts.limit > 0 ? pending.slice(0, opts.limit) : pending;
@@ -148,7 +165,9 @@ async function main() {
       try {
         const r = opts.coversOnly
           ? await uploadCover(remote, packId, opts.verifyOnly)
-          : await uploadPack(remote, packId, publicBaseUrl, config);
+          : opts.invOnly
+            ? await uploadInventoryPreview(remote, packId, opts.verifyOnly)
+            : await uploadPack(remote, packId, publicBaseUrl, config);
         done++;
         if (r.error) { failed++; failures.push(r); }
         console.log(`[${done}/${targets.length}] ${packId}: ${r.uploaded} uploaded, ${r.skipped} skipped`);
@@ -167,8 +186,8 @@ async function main() {
     for (const f of failures) console.log(`  ${f.packId}: ${f.error}`);
     process.exitCode = 1;
   }
-  if (!opts.coversOnly) console.log('next: node scripts/generate-index.js && node scripts/build.js');
+  if (!opts.coversOnly && !opts.invOnly) console.log('next: node scripts/generate-index.js && node scripts/build.js');
 }
 
 if (require.main === module) main().catch(error => fail(error.message));
-module.exports = { selectCoverTargets, uploadCover, parseArgs };
+module.exports = { selectCoverTargets, uploadCover, uploadInventoryPreview, parseArgs };

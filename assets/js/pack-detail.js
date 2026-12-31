@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const packName = pathParts[0] === 'p' ? pathParts[1] : pathParts[0];
 
   if (!packName) {
-    document.getElementById('pack-content').innerHTML = 'Pack not found';
+    document.getElementById('pack-content').innerHTML = 'pack not found';
     return;
   }
 
@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const base = valeAssetBaseUrl(pack.name, pack.assetBase);
     const packPng = `${base}pack.png`;
-    const img = (name) => `<img src="${base}${encodeURIComponent(name)}" alt="${name}" data-texture="${name}">`;
+    const img = (name) => `<img src="${base}${encodeURIComponent(name)}${name === 'inv.png' ? `?v=${VALE_INV_VERSION}` : ''}" alt="${name}" data-texture="${name}">`;
     const renderPreviewCell = (name) => name === '__potion__'
       ? '<canvas id="potion-canvas" class="potion-canvas"></canvas>'
       : img(name);
@@ -82,14 +82,15 @@ document.addEventListener('DOMContentLoaded', async () => {
             return `<a href="/l/${listId}/"${cls}>[${name}]</a>`;
           }).join(' ')}</p>` : ''}
         </div>
+        <img class="pack-detail-cover" src="${valeCoverUrl(pack.cover)}" alt="${pack.displayName}">
       </div>
       <div class="download-section">
-        <h2>DOWNLOAD</h2>
-        <a class="btn btn-primary" href="${pack.downloads.github}" target="_blank" download>GitHub</a>
-        <a class="btn btn-secondary" href="${pack.downloads.mirror}" target="_blank" download>Mirror</a>
+        <h2>download</h2>
+        <a class="btn btn-primary" href="${pack.downloads.github}" target="_blank" download>github</a>
+        <a class="btn btn-secondary" href="${pack.downloads.mirror}" target="_blank" download>mirror</a>
       </div>
       <div class="preview-section">
-        <h2>Preview</h2>
+        <h2>preview</h2>
         <div class="preview-grid">
           <div class="preview-card texture-grid">
             ${itemPreviewHtml}
@@ -108,13 +109,12 @@ document.addEventListener('DOMContentLoaded', async () => {
               </div>
             </div>
           </div>
-          <div class="preview-card gui-card"><canvas id="gui-preview"></canvas></div>
           <div class="preview-card inventory-card">${img('inv.png')}</div>
         </div>
       </div>
       <div class="admin-actions is-hidden" id="admin-actions">
-        <h3>ADMIN</h3>
-        <button class="btn btn-primary" id="add-to-list-btn">ADD TO LIST</button>
+        <h3>admin</h3>
+        <button class="btn btn-primary" id="add-to-list-btn">add to list</button>
       </div>
     `;
 
@@ -140,12 +140,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       modal.className = 'modal-overlay';
       modal.innerHTML = `
         <div class="modal-content">
-          <h2>Add to List</h2>
-          <input type="text" id="list-search" class="form-input-lg" placeholder="Search or create list...">
+          <h2>add to list</h2>
+          <input type="text" id="list-search" class="form-input-lg" placeholder="search or create list...">
           <div id="list-options" class="modal-scroll"></div>
           <div class="modal-buttons">
-            <button class="btn btn-primary" id="confirm-add-list">ADD</button>
-            <button class="btn btn-secondary" id="cancel-add-list">CANCEL</button>
+            <button class="btn btn-primary" id="confirm-add-list">add</button>
+            <button class="btn btn-secondary" id="cancel-add-list">cancel</button>
           </div>
         </div>
       `;
@@ -171,12 +171,12 @@ document.addEventListener('DOMContentLoaded', async () => {
           html += `
             <label class="option-row option-row--create">
               <input type="checkbox" value="__new__${query}" ${selected.has('__new__' + query) ? 'checked' : ''}>
-              <span>Create "${query}"</span>
+              <span>create "${query}"</span>
             </label>
           `;
         }
 
-        optionsDiv.innerHTML = html || '<p class="empty-note">No lists found</p>';
+        optionsDiv.innerHTML = html || '<p class="empty-note">no lists found</p>';
 
         optionsDiv.querySelectorAll('input[type="checkbox"]:not(:disabled)').forEach(cb => {
           cb.onchange = () => {
@@ -206,18 +206,18 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
         localStorage.setItem('vale_lists', JSON.stringify(modalLists));
         modal.remove();
-        toast('Added to list(s)');
+        toast('added to list(s)');
       };
     };
 
-    // DELETE PACK is disabled: it targeted resourcepacks/ in the main repository,
+    // delete pack is disabled: it targeted resourcepacks/ in the main repository,
     // but archives now live in the numbered pack repositories. A correct rebuild must
     // go through the two-phase deletion contract (see finalize-pack-replacements).
     // document.getElementById('delete-pack-btn').onclick = async () => {
-    // if (!await confirmDialog(`Delete "${pack.displayName}"?`, { confirmText: 'DELETE', danger: true })) return;
+    // if (!await confirmDialog(`delete "${pack.displayName}"?`, { confirmText: 'delete', danger: true })) return;
     //
     // const token = window.AUTH?.getToken();
-    // if (!token) return toast('Please login first', { type: 'error' });
+    // if (!token) return toast('please login first', { type: 'error' });
     //
     // try {
     // const path = `resourcepacks/${pack.id}.zip`;
@@ -225,24 +225,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     // headers: { Authorization: `token ${token}` }
     // });
     //
-    // if (!fileRes.ok) return toast('Pack file not found in the repository', { type: 'error' });
+    // if (!fileRes.ok) return toast('pack file not found in the repository', { type: 'error' });
     //
     // const fileData = await fileRes.json();
     // const res = await fetch(`https://api.github.com/repos/Sakyvo/VALE/contents/${path}`, {
-    // method: 'DELETE',
+    // method: 'delete',
     // headers: { Authorization: `token ${token}`, 'Content-Type': 'application/json' },
     // body: JSON.stringify({ message: `Delete ${pack.id}`, sha: fileData.sha })
     // });
     //
     // if (res.ok) {
-    // toast('Deleted. Site will update after the next build.');
+    // toast('deleted. site will update after the next build.');
     // setTimeout(() => { window.location.href = '/'; }, 1200);
     // } else {
     // const err = await res.json();
-    // toast(`Delete failed: ${err.message}`, { type: 'error' });
+    // toast(`delete failed: ${err.message}`, { type: 'error' });
     // }
     // } catch (e) {
-    // toast(`Delete failed: ${e.message}`, { type: 'error' });
+    // toast(`delete failed: ${e.message}`, { type: 'error' });
     // }
     // }
 ;
@@ -295,13 +295,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       );
     }
 
-    // GUI Preview
-    const guiCanvas = document.getElementById('gui-preview');
-    if (guiCanvas && window.GuiPreview) {
-      const gui = new GuiPreview(guiCanvas, base);
-      gui.load().then(() => gui.render()).catch(() => {});
-    }
   } catch (e) {
-    document.getElementById('pack-content').innerHTML = 'Pack not found';
+    document.getElementById('pack-content').innerHTML = 'pack not found';
   }
 });

@@ -7,10 +7,13 @@
 // local development uses when no generated data carries a base.
 const VALE_LOCAL_ASSET_BASE = '/thumbnails';
 const VALE_COVER_FILE = 'cover-hud-v1.png';
+const VALE_INV_FILE = 'inv.png';
 // Cloudflare caches the asset host for hours, and the cover object keeps a stable name so
 // a publish overwrites it in place. The query is the build-level cache buster: bump it
 // whenever cover content changes, and every page starts asking for the new bytes.
 const VALE_COVER_VERSION = '4';
+// inv.png keeps a stable object name too; bump when the inventory preview content changes.
+const VALE_INV_VERSION = '20261231';
 
 function valeCoverUrl(url) {
   const rewritten = String(url).replace(/\/cover(?:-hud-v\d+)?\.png(?:[?#].*)?$/, '/' + VALE_COVER_FILE);
@@ -29,5 +32,5 @@ function valeAssetUrl(packName, fileName, assetBase) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { VALE_COVER_FILE, VALE_COVER_VERSION, valeCoverUrl, valeAssetBaseUrl, valeAssetUrl };
+  module.exports = { VALE_COVER_FILE, VALE_INV_FILE, VALE_COVER_VERSION, VALE_INV_VERSION, valeCoverUrl, valeAssetBaseUrl, valeAssetUrl };
 }

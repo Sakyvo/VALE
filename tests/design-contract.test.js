@@ -405,7 +405,8 @@ test('soft UI font, copy casing, compact controls, and detail cover contract', (
 
   const detail = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'pack-detail.js'), 'utf-8');
   assert.match(detail, /<div class="sub-card">[\s\S]*?<img class="pack-detail-cover"/);
-  assert.doesNotMatch(detail, /gui-preview|img\('inv\.png'\)/);
+  assert.match(detail, /<div class="preview-card inventory-card">\$\{img\('inv\.png'\)\}<\/div>/);
+  assert.doesNotMatch(detail, /gui-preview/);
   assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'pack.html'), 'utf-8'), /gui-preview\.js|inventory-preview\.js/);
   assert.match(detail, /inLists\.length \? `<p class="in-lists">/);
   assert.doesNotMatch(block(source, '\n.preview-grid {'), /width|height/);
