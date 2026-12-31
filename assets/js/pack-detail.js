@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const base = valeAssetBaseUrl(pack.name, pack.assetBase);
     const packPng = `${base}pack.png`;
-    const img = (name) => `<img src="${base}${encodeURIComponent(name)}${name === 'inv.png' ? `?v=${VALE_INV_VERSION}` : ''}" alt="${name}" data-texture="${name}">`;
+    const img = (name) => `<img src="${base}${encodeURIComponent(name)}" alt="${name}" data-texture="${name}">`;
     const renderPreviewCell = (name) => name === '__potion__'
       ? '<canvas id="potion-canvas" class="potion-canvas"></canvas>'
       : img(name);
@@ -109,7 +109,6 @@ document.addEventListener('DOMContentLoaded', async () => {
               </div>
             </div>
           </div>
-          <div class="preview-card inventory-card">${img('inv.png')}</div>
         </div>
       </div>
       <div class="admin-actions is-hidden" id="admin-actions">

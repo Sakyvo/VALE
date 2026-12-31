@@ -12,22 +12,26 @@ function rootBlock(source) {
   return m[1];
 }
 
-test('design tokens are declared in :root', () => {
+test('design tokens declare the Win10-like light palette and square controls', () => {
   const root = rootBlock(css());
-  assert.match(root, /--surface: #dde7f1;/);
-  assert.match(root, /--surface-deep: #b9cadd;/);
-  assert.match(root, /--radius-action: 6px;/);
-  assert.match(root, /--shadow-rest: 2px 2px 0 rgba\(0, ?0, ?0, ?\.15\);/);
-  assert.match(root, /--shadow-lift: 4px 4px 0 rgba\(0, ?0, ?0, ?\.18\);/);
+  assert.match(root, /--bg: #f3f3f3;/);
+  assert.match(root, /--surface: #ffffff;/);
+  assert.match(root, /--surface-alt: #f7f7f7;/);
+  assert.match(root, /--surface-hover: #e9e9e9;/);
+  assert.match(root, /--border: #c8c8c8;/);
+  assert.match(root, /--border-strong: #7a7a7a;/);
+  assert.match(root, /--accent: #0078d7;/);
+  assert.match(root, /--radius-action: 2px;/);
+  assert.match(root, /--shadow-overlay: 0 2px 8px rgba\(0, ?0, ?0, ?\.16\);/);
   assert.match(root, /--t-fast: 100ms;/);
-  assert.match(root, /--t-base: 180ms;/);
+  assert.match(root, /--t-base: 150ms;/);
+  assert.doesNotMatch(root, /--shadow-rest|--shadow-lift/, 'old hard shadows are retired');
 });
 
-test('surface hardcodes appear only as their token definitions', () => {
+test('retired blue-gray surface tokens do not remain', () => {
   const source = css();
-  for (const hex of ['#dde7f1', '#b9cadd']) {
-    const uses = source.split(hex).length - 1;
-    assert.equal(uses, 1, `${hex} must appear exactly once (the token definition), found ${uses}`);
+  for (const hex of ['#dde7f1', '#b9cadd', '#d4e0ec']) {
+    assert.equal(source.includes(hex), false, `${hex} must be retired from style.css`);
   }
 });
 
@@ -52,7 +56,7 @@ test('no blurred box-shadow remains anywhere', () => {
   const source = css();
   for (const m of source.matchAll(/box-shadow:([^;]+);/g)) {
     for (const layer of m[1].split(/,(?![^(]*\))/)) {
-      if (/var\(--shadow-(rest|lift)\)/.test(layer) || /\bnone\b/.test(layer)) continue;
+      if (/var\(--shadow-overlay\)/.test(layer) || /\bnone\b/.test(layer)) continue;
       const cleaned = layer.replace(/\([^)]*\)/g, '').replace(/inset/g, '');
       const lengths = cleaned.match(/-?(?:\d+(?:\.\d+)?px|0)(?=\s|$)/g) || [];
       const blur = lengths[2];
@@ -61,10 +65,17 @@ test('no blurred box-shadow remains anywhere', () => {
   }
 });
 
-test('pack card elevation uses the hard shadow pair', () => {
+test('cards stay flat with no hover lift or elevation', () => {
   const source = css();
-  assert.match(block(source, '\n.pack-card {'), /box-shadow: var\(--shadow-rest\)/);
-  assert.match(block(source, '.pack-card:hover {'), /box-shadow: var\(--shadow-lift\)/);
+  const packCard = block(source, '\n.pack-card {');
+  assert.doesNotMatch(packCard, /box-shadow/);
+  assert.doesNotMatch(packCard, /transform/);
+  const packHover = block(source, '\n.pack-card:hover {');
+  assert.doesNotMatch(packHover, /box-shadow|translateY|transform/);
+  const listItem = block(source, '\n.list-grid .list-item {');
+  assert.doesNotMatch(listItem, /box-shadow|translateY|transform/);
+  const listHover = block(source, '\n.list-grid .list-item:hover {');
+  assert.doesNotMatch(listHover, /box-shadow|translateY|transform/);
 });
 
 test('containers stay square: no radius on cards, header, thumbnails', () => {
@@ -119,11 +130,12 @@ test('every page references the same style.css cache buster', () => {
   assert.equal(unique.size, 1, `all pages must share one style.css version, found: ${[...unique].join(', ')}`);
 });
 
-test('modals carry the elevated card language with entrance motion', () => {
+test('modals use flat Win10 surfaces with restrained overlay depth', () => {
   const source = css();
   const content = block(source, '\n.modal-content {');
-  assert.match(content, /border: 2px solid var\(--border\)/);
-  assert.match(content, /box-shadow: var\(--shadow-lift\)/);
+  assert.match(content, /border: 1px solid var\(--border\)/);
+  assert.match(content, /background: var\(--surface\)/);
+  assert.match(content, /box-shadow: var\(--shadow-overlay\)/);
   assert.match(content, /animation: modal-in/);
   assert.match(source, /@keyframes modal-in/);
   const overlay = block(source, '\n.modal-overlay {');
@@ -133,14 +145,14 @@ test('modals carry the elevated card language with entrance motion', () => {
   assert.match(block(source, '.modal-buttons .btn {'), /margin: 0;/, 'modal buttons drop the default .btn margins');
 });
 
-test('UI font is the repository-hosted MinecraftAE Soft subset', () => {
+test('UI uses the Segoe UI system stack while pack names keep Minecraft AE', () => {
   const source = css();
-  assert.match(rootBlock(source), /--font-ui: 'MinecraftAE Soft', -apple-system/);
-  const face = source.match(/@font-face \{[^}]*MinecraftAE Soft[^}]*\}/);
-  assert.ok(face, '@font-face for MinecraftAE Soft exists');
-  assert.match(face[0], /minecraft-ae-soft\.woff2/);
-  assert.match(face[0], /font-display: swap;/);
-  assert.equal(fs.existsSync(path.join(ROOT, 'assets', 'fonts', 'minecraft-ae-soft.woff2')), true);
+  assert.match(rootBlock(source), /--font-ui: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Noto Sans SC', sans-serif;/);
+  assert.match(rootBlock(source), /--font-mc: 'Minecraft AE', var\(--font-ui\);/);
+  assert.doesNotMatch(source, /MinecraftAE Soft|minecraft-ae-soft\.woff2/, 'the old UI webfont is retired');
+  const face = source.match(/@font-face \{[^}]*Minecraft AE[^}]*\}/);
+  assert.ok(face, '@font-face for Minecraft AE exists');
+  assert.match(face[0], /minecraft-ae\.woff2/);
 });
 
 test('admin/List reusable templates carry no inline style attributes', () => {
@@ -188,8 +200,8 @@ test('mobile: toasts span the viewport above the browser chrome', () => {
 
 test('mobile: page gutters and modal padding follow the spacing scale', () => {
   const mobile = mobileBlocks(css());
-  assert.match(mobile, /\.hero \{[^}]*padding: 40px 16px/, 'hero tightens to 16px gutters');
-  assert.match(mobile, /\.explore-section \{[^}]*padding: 24px 16px/, 'explore section tightens');
+  assert.match(mobile, /\.search-toolbar \{[^}]*padding: 16px 16px 0/, 'search toolbar tightens to 16px gutters');
+  assert.match(mobile, /\.explore-section \{[^}]*padding: 16px 16px 24px/, 'explore section tightens');
   assert.match(mobile, /\.pack-detail \{[^}]*padding: 0 16px/, 'detail page tightens');
   assert.match(mobile, /\.modal-overlay \{[^}]*padding: 16px/, 'modals keep a gutter on small screens');
 });
@@ -201,11 +213,17 @@ test('mobile: no horizontal overflow escape hatches on the page shell', () => {
   assert.match(mobile, /\.pack-search-box \{[^}]*max-width: 100%/, 'list-detail search box stops using the desktop calc width');
 });
 
-test('letter-spaced display text compensates the trailing gap when centered', () => {
+test('header is a compact 40-44px light title bar with a black wordmark', () => {
   const source = css();
-  const title = block(source, '\n.site-title {');
-  assert.match(title, /letter-spacing: 8px/);
-  assert.match(title, /text-indent: 8px/, 'trailing letter-space is compensated so the title reads centered');
+  const header = block(source, '\nheader {');
+  const height = header.match(/height: (\d+)px/);
+  assert.ok(height && Number(height[1]) >= 40 && Number(height[1]) <= 44, `header height is 40-44px, got ${height && height[1]}`);
+  assert.match(header, /background: var\(--bg-header\)/);
+  assert.match(header, /border-bottom: 1px solid var\(--border\)/);
+  assert.match(block(source, '\n.logo {'), /color: var\(--text\)/);
+  const index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf-8');
+  assert.match(index, /<section class="search-toolbar">/, 'homepage uses a compact search toolbar');
+  assert.doesNotMatch(index, /class="hero"|site-title/, 'homepage marketing hero is retired');
 });
 
 test('grids cannot be widened past their container by long pack names', () => {
@@ -391,10 +409,9 @@ test('SBI thumbnails size by height so the strip is never cropped', () => {
   assert.match(source, /\.sbi-result-cover \{ height: 100%; \}/, 'mobile result cover keeps the ratio');
 });
 
-test('soft UI font, copy casing, compact controls, and detail cover contract', () => {
+test('system UI font, copy casing, compact controls, and detail cover contract', () => {
   const source = css();
-  assert.match(rootBlock(source), /--font-ui: 'MinecraftAE Soft'/);
-  assert.match(source, /@font-face \{[^}]*font-family: 'MinecraftAE Soft'[^}]*minecraft-ae-soft\.woff2/);
+  assert.match(rootBlock(source), /--font-ui: 'Segoe UI'/);
   assert.match(source, /font-size: 14px/);
   assert.match(source, /text-transform: lowercase/);
   assert.match(source, /\.main-card-info h1,[\s\S]*?text-transform: none/);
@@ -405,8 +422,8 @@ test('soft UI font, copy casing, compact controls, and detail cover contract', (
 
   const detail = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'pack-detail.js'), 'utf-8');
   assert.match(detail, /<div class="sub-card">[\s\S]*?<img class="pack-detail-cover"/);
-  assert.match(detail, /<div class="preview-card inventory-card">\$\{img\('inv\.png'\)\}<\/div>/);
-  assert.doesNotMatch(detail, /gui-preview/);
+  assert.doesNotMatch(detail, /inventory-card|inv\.png|VALE_INV_VERSION/, 'the inv.png preview card is temporarily hidden on detail pages');
+  assert.doesNotMatch(detail, /gui-preview/, 'the failed GUI preview stays removed');
   assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'pack.html'), 'utf-8'), /gui-preview\.js|inventory-preview\.js/);
   assert.match(detail, /inLists\.length \? `<p class="in-lists">/);
   assert.doesNotMatch(block(source, '\n.preview-grid {'), /width|height/);
@@ -414,6 +431,55 @@ test('soft UI font, copy casing, compact controls, and detail cover contract', (
   assert.match(source, /\.list-grid \.list-item \.name[\s\S]*?font-family: var\(--font-ui\)/);
   assert.match(source, /\.pack-card \.name \{[\s\S]*?font-family: var\(--font-mc\)/);
   assert.match(detail, /pack\.coloredName \|\| pack\.displayName/);
+});
+
+test('Lists index uses the compact toolbar and list detail hides it', () => {
+  const index = fs.readFileSync(path.join(ROOT, 'l', 'index.html'), 'utf-8');
+  assert.match(index, /<section class="search-toolbar">/, 'lists page uses the compact search toolbar');
+  assert.doesNotMatch(index, /class="hero/, 'lists page retires the marketing hero shell');
+  const listJs = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'list.js'), 'utf-8');
+  assert.match(listJs, /querySelector\('\.search-toolbar'\)/, 'list detail hides the compact toolbar');
+  assert.doesNotMatch(listJs, /querySelector\('\.hero'\)/, 'list detail no longer looks for the retired hero');
+});
+
+test('404 and maintenance fallback use the Win10 light system shell', () => {
+  const page404 = fs.readFileSync(path.join(ROOT, '404.html'), 'utf-8');
+  assert.match(page404, /style\.css\?v=\d+/, '404 page loads the shared stylesheet');
+  assert.match(page404, /class="logo">VALE/, '404 page carries the compact header wordmark');
+  assert.doesNotMatch(page404, /document\.write/, '404 page no longer writes unstyled markup');
+  const auth = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'auth.js'), 'utf-8');
+  assert.match(auth, /service in maintenance/, 'maintenance fallback copy remains');
+  assert.doesNotMatch(auth, /MinecraftAE Soft|minecraft-ae-soft/, 'maintenance fallback retires the old webfont');
+  assert.match(auth, /Segoe UI/, 'maintenance fallback uses the system UI stack');
+});
+
+test('retired hard offset shadows and hover lifts are gone from the stylesheet', () => {
+  const source = css();
+  assert.doesNotMatch(source, /2px 2px 0 rgba\(/, 'old resting hard shadow is retired');
+  assert.doesNotMatch(source, /4px 4px 0 rgba\(/, 'old lift hard shadow is retired');
+  assert.doesNotMatch(source, /translateY\(-2px\)/, 'hover lift transform is retired');
+  assert.doesNotMatch(source, /\.toast \{[^}]*box-shadow: var\(--shadow-overlay\)/, 'toasts stay flat');
+});
+
+test('changed shared CSS and JS carry bumped cache versions site-wide', () => {
+  const read = file => fs.readFileSync(path.join(ROOT, ...file.split('/')), 'utf-8');
+  for (const file of ['index.html', 'pack.html', '404.html', 'admin/index.html', 'l/index.html', 'sbi/index.html', 'sbi/history/index.html']) {
+    assert.match(read(file), /style\.css\?v=56/, file + ' loads style.css?v=56');
+  }
+  for (const file of ['index.html', 'pack.html', 'admin/index.html', 'l/index.html', 'sbi/index.html', 'sbi/history/index.html']) {
+    assert.match(read(file), /auth\.js\?v=8/, file + ' loads auth.js?v=8');
+  }
+  assert.match(read('pack.html'), /pack-detail\.js\?v=14/, 'pack.html loads pack-detail.js?v=14');
+  for (const file of fs.readdirSync(path.join(ROOT, 'l')).filter(name => fs.existsSync(path.join(ROOT, 'l', name, 'index.html'))) ) {
+    assert.match(read('l/' + file + '/index.html'), /list\.js\?v=14/, 'l/' + file + ' loads list.js?v=14');
+  }
+  const listJs = read('assets/js/list.js');
+  assert.match(listJs, /style\.css\?v=56/, 'list page template carries the current style version');
+  assert.match(listJs, /auth\.js\?v=8/, 'list page template carries the current auth version');
+  assert.match(listJs, /list\.js\?v=14/, 'list page template carries the current list script version');
+  const sampleP = read('p/Eum3_Blue_Edit_by_Kyeick/index.html');
+  assert.match(sampleP, /style\.css\?v=56/, 'generated pack routes carry the current style version');
+  assert.match(sampleP, /pack-detail\.js\?v=14/, 'generated pack routes carry the current detail script version');
 });
 
 test('no renderer or stylesheet still plays multi-frame covers', () => {

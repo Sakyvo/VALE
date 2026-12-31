@@ -18,16 +18,16 @@ const AUTH = {
   },
 
   async login(username, token) {
-    if (username !== this.ADMIN_USER) return { ok: false, error: 'Invalid username' };
+    if (username !== this.ADMIN_USER) return { ok: false, error: 'invalid username' };
 
     try {
       const res = await fetch('https://api.github.com/user', {
         headers: { Authorization: `token ${token}` }
       });
-      if (!res.ok) return { ok: false, error: 'Invalid token' };
+      if (!res.ok) return { ok: false, error: 'invalid token' };
 
       const user = await res.json();
-      if (user.login !== this.ADMIN_USER) return { ok: false, error: 'Token does not match user' };
+      if (user.login !== this.ADMIN_USER) return { ok: false, error: 'token does not match user' };
 
       localStorage.setItem('auth_token', token);
       localStorage.setItem('auth_user', username);
@@ -52,19 +52,19 @@ const AUTH = {
     modal.className = 'modal-overlay';
     modal.innerHTML = `
       <div class="modal-content">
-        <h2>LOGIN</h2>
+        <h2>login</h2>
         <div id="login-error" class="login-error"></div>
         <div class="form-group">
-          <label>USERNAME</label>
+          <label>username</label>
           <input type="text" id="login-username" value="Sakyvo">
         </div>
         <div class="form-group">
-          <label>GITHUB TOKEN</label>
+          <label>github token</label>
           <input type="password" id="login-token" placeholder="ghp_...">
         </div>
         <div class="modal-buttons">
-          <button class="btn btn-primary" id="login-submit">LOGIN</button>
-          <button class="btn btn-secondary" id="login-cancel">CANCEL</button>
+          <button class="btn btn-primary" id="login-submit">login</button>
+          <button class="btn btn-secondary" id="login-cancel">cancel</button>
         </div>
       </div>
     `;
@@ -79,11 +79,11 @@ const AUTH = {
       const errorEl = document.getElementById('login-error');
 
       if (!token) {
-        errorEl.textContent = 'Please enter token';
+        errorEl.textContent = 'please enter token';
         return;
       }
 
-      errorEl.textContent = 'Verifying...';
+      errorEl.textContent = 'verifying...';
       const result = await AUTH.login(username, token);
 
       if (result.ok) {
@@ -109,21 +109,21 @@ const AUTH = {
     if (this.isLoggedIn()) {
       if (isAdminPage) {
         authBtn.innerHTML = NAV_ICONS.logout;
-        authBtn.title = 'Logout';
-        authBtn.setAttribute('aria-label', 'Logout');
+        authBtn.title = 'logout';
+        authBtn.setAttribute('aria-label', 'logout');
         authBtn.href = '#';
         authBtn.onclick = (e) => { e.preventDefault(); this.showLogoutConfirm(); };
       } else {
         authBtn.innerHTML = NAV_ICONS.admin;
-        authBtn.title = 'Admin';
-        authBtn.setAttribute('aria-label', 'Admin');
+        authBtn.title = 'admin';
+        authBtn.setAttribute('aria-label', 'admin');
         authBtn.href = '/admin/';
         authBtn.onclick = null;
       }
     } else {
       authBtn.innerHTML = NAV_ICONS.login;
-      authBtn.title = 'Login';
-      authBtn.setAttribute('aria-label', 'Login');
+      authBtn.title = 'login';
+      authBtn.setAttribute('aria-label', 'login');
       authBtn.href = '#';
       authBtn.onclick = (e) => { e.preventDefault(); this.showLoginModal(); };
     }
@@ -138,10 +138,10 @@ const AUTH = {
     modal.className = 'modal-overlay';
     modal.innerHTML = `
       <div class="modal-content" style="max-width:350px;text-align:center;">
-        <p style="margin-bottom:24px;">Confirm logout?</p>
+        <p style="margin-bottom:24px;">confirm logout?</p>
         <div class="modal-buttons">
-          <button class="btn btn-primary" id="logout-yes">CONFIRM</button>
-          <button class="btn btn-secondary" id="logout-no">CANCEL</button>
+          <button class="btn btn-primary" id="logout-yes">confirm</button>
+          <button class="btn btn-secondary" id="logout-no">cancel</button>
         </div>
       </div>
     `;
@@ -168,7 +168,7 @@ document.addEventListener('DOMContentLoaded', () => AUTH.updateNav());
       if (loggedIn) {
         var badge = document.createElement('span');
         badge.className = 'nav-status maintenance-badge';
-        badge.textContent = 'IN MAINTENANCE';
+        badge.textContent = 'in maintenance';
         var nav = document.querySelector('nav');
         if (nav) {
           var historyBtn = nav.querySelector('.history-btn');
@@ -182,7 +182,7 @@ document.addEventListener('DOMContentLoaded', () => AUTH.updateNav());
         return;
       }
       if (window.location.pathname.startsWith('/admin')) return;
-      document.documentElement.innerHTML = '<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VALE - Maintenance</title><style>*{margin:0;padding:0;box-sizing:border-box}body{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#111;color:#ccc;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}.maintenance{text-align:center;border:2px solid #444;padding:60px 48px;max-width:460px}.maintenance h1{font-size:28px;letter-spacing:6px;margin-bottom:16px;color:#fff}.maintenance p{font-size:14px;color:#888;line-height:1.6}.maintenance .line{width:40px;height:2px;background:#444;margin:20px auto}</style></head><body><div class="maintenance"><h1>VALE</h1><div class="line"></div><p>Service in Maintenance</p></div></body>';
+      document.documentElement.innerHTML = '<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VALE - maintenance</title><style>*{margin:0;padding:0;box-sizing:border-box}body{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f3f3f3;color:#1a1a1a;font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Noto Sans SC",sans-serif;font-size:14px;text-transform:lowercase}.maintenance{text-align:center;border:1px solid #c8c8c8;background:#fff;padding:32px;max-width:420px;width:calc(100% - 32px)}.maintenance h1{font-size:22px;font-weight:600;margin-bottom:12px;color:#1a1a1a;text-transform:none}.maintenance p{font-size:14px;color:#5c5c5c;line-height:1.5}.maintenance .line{width:32px;height:1px;background:#c8c8c8;margin:16px auto}</style></head><body><div class="maintenance"><h1>VALE</h1><div class="line"></div><p>service in maintenance</p></div></body>';
     })
     .catch(function() {});
 })();

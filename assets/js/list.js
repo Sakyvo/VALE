@@ -11,9 +11,9 @@ const LIST_PAGE_HTML = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>List - VALE</title>
+  <title>list - VALE</title>
   <link rel="icon" type="image/png" href="/favicon.png">
-  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/style.css?v=56">
 </head>
 <body>
   <header>
@@ -23,15 +23,15 @@ const LIST_PAGE_HTML = `<!DOCTYPE html>
   <section class="explore-section">
     <div class="section-header">
       <div class="section-tabs">
-        <a href="/" class="tab-btn">EXPLORE</a>
-        <a href="/l/" class="tab-btn active">LISTS</a>
+        <a href="/" class="tab-btn">explore</a>
+        <a href="/l/" class="tab-btn active">lists</a>
       </div>
     </div>
     <div class="list-grid" id="list-grid"></div>
   </section>
-  <footer><p>VALE Project</p></footer>
-  <script src="/assets/js/auth.js?v=2"></script>
-  <script src="/assets/js/list.js?v=4"></script>
+  <footer><p><span class="brand">VALE</span> project</p></footer>
+  <script src="/assets/js/auth.js?v=8"></script>
+  <script src="/assets/js/list.js?v=14"></script>
 </body>
 </html>`;
 
@@ -167,7 +167,7 @@ async function doSaveLists() {
     });
     if (lastResponse.ok) return true;
   }
-  toast(`Save failed (${lastResponse?.status || 'network'}). Reloading latest data.`, { type: 'error' });
+  toast(`save failed (${lastResponse?.status || 'network'}). reloading latest data.`, { type: 'error' });
   await resyncListsUI();
   return false;
 }
@@ -233,7 +233,7 @@ async function deleteListPage(listId) {
   const res = await fetch(`https://api.github.com/repos/${AUTH.REPO_OWNER}/${AUTH.REPO_NAME}/contents/${path}`, {
     method: 'DELETE',
     headers: { Authorization: `token ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message: `Delete list page: ${listId}`, sha })
+    body: JSON.stringify({ message: `delete list page: ${listId}`, sha })
   });
   if (!res.ok) throw new Error('Failed to delete from repo');
   return true;
@@ -301,7 +301,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     if (filtered.length === 0) {
-      grid.innerHTML = query ? '<p>No lists found.</p>' : '<p>No lists yet.</p>';
+      grid.innerHTML = query ? '<p>no lists found.</p>' : '<p>no lists yet.</p>';
       return;
     }
 
@@ -321,7 +321,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   sortBtn?.addEventListener('click', () => {
     sortByDate = !sortByDate;
-    sortBtn.textContent = sortByDate ? 'DATE' : 'A-Z';
+    sortBtn.textContent = sortByDate ? 'date' : 'a-z';
     window.renderLists(listSearchQuery);
   });
 
@@ -361,14 +361,14 @@ function showManageModal() {
   modal.className = 'modal-overlay';
   modal.innerHTML = `
     <div class="modal-content modal-wide">
-      <h2>MANAGE LISTS</h2>
+      <h2>manage lists</h2>
       <div class="tag-input-group">
-        <input type="text" id="new-list-name" placeholder="New list name">
-        <button class="btn btn-primary" id="create-list-btn">CREATE</button>
+        <input type="text" id="new-list-name" placeholder="new list name">
+        <button class="btn btn-primary" id="create-list-btn">create</button>
       </div>
       <div id="manage-list" class="modal-scroll"></div>
       <div class="modal-buttons">
-        <button class="btn btn-secondary" id="close-manage">CLOSE</button>
+        <button class="btn btn-secondary" id="close-manage">close</button>
       </div>
     </div>
   `;
@@ -379,16 +379,16 @@ function showManageModal() {
     listEl.innerHTML = listsData.map((l, i) => `
       <div class="option-row">
         <span class="detail-info">${l.name}</span>
-        <button class="btn btn-secondary btn-compact delete-list-btn" data-index="${i}">DELETE</button>
+        <button class="btn btn-secondary btn-compact delete-list-btn" data-index="${i}">delete</button>
       </div>
-    `).join('') || '<p class="empty-note">No lists</p>';
+    `).join('') || '<p class="empty-note">no lists</p>';
 
     listEl.querySelectorAll('.delete-list-btn').forEach(btn => {
       btn.onclick = async () => {
         const idx = parseInt(btn.dataset.index);
         const name = listsData[idx].name;
         const listId = sanitizeName(name);
-        if (await showConfirm(`Delete list "${name}"?`)) {
+        if (await showConfirm(`delete list "${name}"?`)) {
           try {
             await deleteListPage(listId);
             listsData.splice(idx, 1);
@@ -396,7 +396,7 @@ function showManageModal() {
             renderManageList();
             window.renderLists?.('');
           } catch (e) {
-            toast('Delete failed: ' + e.message, { type: 'error' });
+            toast('delete failed: ' + e.message, { type: 'error' });
           }
         }
       };
@@ -408,7 +408,7 @@ function showManageModal() {
     const name = input.value.trim();
     if (!name) return;
     if (listsData.find(l => l.name === name)) {
-      toast('List already exists', { type: 'error' });
+      toast('list already exists', { type: 'error' });
       return;
     }
     const listId = sanitizeName(name);
@@ -429,13 +429,13 @@ async function loadListDetail(listId) {
   const list = listsData.find(l => sanitizeName(l.name) === listId);
 
   if (!list) {
-    document.querySelector('.explore-section').innerHTML = '<p>List not found. <a href="/l/">Back to Lists</a></p>';
+    document.querySelector('.explore-section').innerHTML = '<p>list not found. <a href="/l/">back to lists</a></p>';
     return;
   }
 
-  document.title = `${list.name} - VALE`;
+  document.title = `${list.name.toLowerCase()} - VALE`;
 
-  const heroEl = document.querySelector('.hero');
+  const heroEl = document.querySelector('.search-toolbar');
   if (heroEl) heroEl.style.display = 'none';
 
   if (allPacks.length === 0) {
@@ -468,36 +468,36 @@ async function loadListDetail(listId) {
     document.querySelector('.explore-section').innerHTML = `
       <div class="section-header">
         <div class="section-tabs">
-          <a href="/" class="tab-btn">EXPLORE</a>
-          <a href="/l/" class="tab-btn active">LISTS</a>
+          <a href="/" class="tab-btn">explore</a>
+          <a href="/l/" class="tab-btn active">lists</a>
         </div>
-        <button class="sort-btn" id="detail-sort-btn">${detailSortByDate ? 'DATE' : 'A-Z'}</button>
+        <button class="sort-btn" id="detail-sort-btn">${detailSortByDate ? 'date' : 'a-z'}</button>
       </div>
       <div class="detail-head">
-        <a href="/l/" class="back-link">← Back to Lists</a>
+        <a href="/l/" class="back-link">← back to lists</a>
         <div class="detail-title-row">
           <h1>${list.name}</h1>
-          ${isAdmin ? `<button class="btn btn-secondary btn-compact" id="edit-list-btn">EDIT</button>` : ''}
+          ${isAdmin ? `<button class="btn btn-secondary btn-compact" id="edit-list-btn">edit</button>` : ''}
         </div>
         ${list.description ? `<p class="list-description">${list.description}</p>` : ''}
         <p class="meta">${list.packs.length} packs</p>
       </div>
       <div class="search-box pack-search-box">
-        <input type="text" id="list-pack-search" placeholder="Search packs..." value="${searchQuery}">
-        <button class="search-btn" id="list-pack-search-btn" aria-label="Search"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+        <input type="text" id="list-pack-search" placeholder="search packs..." value="${searchQuery}">
+        <button class="search-btn" id="list-pack-search-btn" aria-label="search"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
       </div>
       ${isAdmin ? `
         <div class="detail-head">
-          <button class="btn btn-primary" id="add-packs-btn">ADD PACKS</button>
-          <button class="btn btn-secondary" id="delete-list-btn">DELETE LIST</button>
+          <button class="btn btn-primary" id="add-packs-btn">add packs</button>
+          <button class="btn btn-secondary" id="delete-list-btn">delete list</button>
         </div>
       ` : ''}
       <div class="pack-grid">
-        ${packsInList.length === 0 ? '<p>No packs found.</p>' : packsInList.map(pack => `
+        ${packsInList.length === 0 ? '<p>no packs found.</p>' : packsInList.map(pack => `
           <div class="pack-card-wrapper">
             <a class="pack-card" href="/p/${pack.name}/" target="_blank" rel="noopener noreferrer">
               <img class="cover" src="${valeCoverUrl(pack.cover)}" alt="${pack.displayName}">
-              ${(pack.lists || []).includes('Overlay') ? '<span class="overlay-badge">OVERLAY</span>' : ''}
+              ${(pack.lists || []).includes('Overlay') ? '<span class="overlay-badge">overlay</span>' : ''}
               <div class="info">
                 <img class="pack-icon" src="${pack.packPng}" alt="">
                 <div class="name">${pack.coloredName || pack.displayName}</div>
@@ -537,7 +537,7 @@ async function loadListDetail(listId) {
       document.getElementById('edit-list-btn')?.addEventListener('click', () => showEditModal(list, render));
       document.getElementById('add-packs-btn')?.addEventListener('click', () => showAddPackModal(list, render));
       document.getElementById('delete-list-btn')?.addEventListener('click', async () => {
-        if (await showConfirm(`Delete list "${list.name}"?`)) {
+        if (await showConfirm(`delete list "${list.name}"?`)) {
           try {
             const listId = sanitizeName(list.name);
             await deleteListPage(listId);
@@ -545,7 +545,7 @@ async function loadListDetail(listId) {
             await saveLists();
             window.location.href = '/l/';
           } catch (e) {
-            toast('Delete failed: ' + e.message, { type: 'error' });
+            toast('delete failed: ' + e.message, { type: 'error' });
           }
         }
       });
@@ -555,7 +555,7 @@ async function loadListDetail(listId) {
           e.preventDefault();
           e.stopPropagation();
           const packName = btn.dataset.pack;
-          if (await showConfirm(`Remove "${packName}" from list?`)) {
+          if (await showConfirm(`remove "${packName}" from list?`)) {
             list.packs = list.packs.filter(p => p !== packName);
             const saved = await saveLists();
             if (!saved) {
@@ -580,23 +580,23 @@ function showEditModal(list, onDone) {
   modal.className = 'modal-overlay';
   modal.innerHTML = `
     <div class="modal-content">
-      <h2>EDIT LIST</h2>
+      <h2>edit list</h2>
       <div class="form-group">
-        <label>NAME</label>
+        <label>name</label>
         <input type="text" id="edit-name" value="${list.name}">
       </div>
       <div class="form-group">
-        <label>COVER IMAGE</label>
+        <label>cover image</label>
         <input type="file" id="edit-cover-file" accept="image/*">
-        ${list.cover ? `<p class="field-note">Current: ${list.cover}</p>` : ''}
+        ${list.cover ? `<p class="field-note">current: ${list.cover}</p>` : ''}
       </div>
       <div class="form-group">
-        <label>DESCRIPTION</label>
+        <label>description</label>
         <textarea id="edit-desc" rows="3" class="form-textarea">${list.description || ''}</textarea>
       </div>
       <div class="modal-buttons">
-        <button class="btn btn-primary" id="save-edit">SAVE</button>
-        <button class="btn btn-secondary" id="cancel-edit">CANCEL</button>
+        <button class="btn btn-primary" id="save-edit">save</button>
+        <button class="btn btn-secondary" id="cancel-edit">cancel</button>
       </div>
     </div>
   `;
@@ -655,12 +655,12 @@ function showAddPackModal(list, onDone) {
   modal.className = 'modal-overlay';
   modal.innerHTML = `
     <div class="modal-content modal-wide">
-      <h2>Add Packs</h2>
-      <input type="text" id="pack-search" class="form-input-lg" placeholder="Search packs...">
+      <h2>add packs</h2>
+      <input type="text" id="pack-search" class="form-input-lg" placeholder="search packs...">
       <div id="pack-list" class="modal-scroll"></div>
       <div class="modal-buttons">
-        <button class="btn btn-primary" id="confirm-add-packs">ADD SELECTED</button>
-        <button class="btn btn-secondary" id="cancel-add-packs">CANCEL</button>
+        <button class="btn btn-primary" id="confirm-add-packs">add selected</button>
+        <button class="btn btn-secondary" id="cancel-add-packs">cancel</button>
       </div>
     </div>
   `;
@@ -682,7 +682,7 @@ function showAddPackModal(list, onDone) {
         <img src="${p.packPng}" class="pixel-icon-32">
         <span>${p.displayName}</span>
       </label>
-    `).join('') || '<p class="empty-note">No packs found</p>';
+    `).join('') || '<p class="empty-note">no packs found</p>';
 
     packList.querySelectorAll('input[type="checkbox"]').forEach(cb => {
       cb.onchange = () => {
@@ -716,8 +716,8 @@ function showConfirm(message) {
       <div class="modal-content modal-confirm">
         <p class="modal-message">${message}</p>
         <div class="modal-buttons">
-          <button class="btn btn-primary" id="confirm-yes">CONFIRM</button>
-          <button class="btn btn-secondary" id="confirm-no">CANCEL</button>
+          <button class="btn btn-primary" id="confirm-yes">confirm</button>
+          <button class="btn btn-secondary" id="confirm-no">cancel</button>
         </div>
       </div>
     `;
