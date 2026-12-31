@@ -118,9 +118,8 @@ test('toast styling uses the token language, bottom-right fixed', () => {
   assert.match(stack[1], /right:/);
   const toastRule = cssSource.match(/\n\.toast \{([^}]*)\}/);
   assert.ok(toastRule, '.toast rule exists');
-  assert.match(toastRule[1], /box-shadow: none/);
-  assert.match(toastRule[1], /border: 1px solid var\(--border\)/);
-  assert.match(toastRule[1], /border-radius: 0/);
+  assert.match(toastRule[1], /var\(--shadow-lift\)/);
+  assert.match(toastRule[1], /border: 2px solid/);
 });
 
 test('pages whose scripts toast are loading toast.js first', () => {

@@ -82,7 +82,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             return `<a href="/l/${listId}/"${cls}>[${name}]</a>`;
           }).join(' ')}</p>` : ''}
         </div>
-        <img class="pack-detail-cover" src="${valeCoverUrl(pack.cover)}" alt="${pack.displayName}">
       </div>
       <div class="download-section">
         <h2>download</h2>
@@ -91,6 +90,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       </div>
       <div class="preview-section">
         <h2>preview</h2>
+        <img class="pack-detail-cover" src="${valeCoverUrl(pack.cover)}" alt="${pack.displayName}">
         <div class="preview-grid">
           <div class="preview-card texture-grid">
             ${itemPreviewHtml}

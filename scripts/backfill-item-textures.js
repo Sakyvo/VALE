@@ -19,7 +19,7 @@ const REGISTRY_PATH = path.join(__dirname, '..', 'data', 'pack-registry.json');
 // bodies from this network: measured over the same twelve archives, direct raw returned
 // one usable body out of twelve while the mirror returned eleven. The mirror answers 429
 // above roughly four concurrent workers, so the default concurrency stays low.
-const DEFAULT_ARCHIVE_BASE = 'https://ghfast.top/https://raw.githubusercontent.com/Sakyvo';
+const DEFAULT_ARCHIVE_BASE = 'https://ghproxy.io/https://raw.githubusercontent.com/Sakyvo';
 
 // Minecraft 1.8 names the standing bow `bow_standby.png`; later layouts use `bow.png`.
 const BOW_TEXTURES = [

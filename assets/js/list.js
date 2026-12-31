@@ -13,7 +13,7 @@ const LIST_PAGE_HTML = `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>list - VALE</title>
   <link rel="icon" type="image/png" href="/favicon.png">
-  <link rel="stylesheet" href="/assets/css/style.css?v=56">
+  <link rel="stylesheet" href="/assets/css/style.css?v=57">
 </head>
 <body>
   <header>
@@ -30,8 +30,8 @@ const LIST_PAGE_HTML = `<!DOCTYPE html>
     <div class="list-grid" id="list-grid"></div>
   </section>
   <footer><p><span class="brand">VALE</span> project</p></footer>
-  <script src="/assets/js/auth.js?v=8"></script>
-  <script src="/assets/js/list.js?v=14"></script>
+  <script src="/assets/js/auth.js?v=9"></script>
+  <script src="/assets/js/list.js?v=15"></script>
 </body>
 </html>`;
 
@@ -435,7 +435,7 @@ async function loadListDetail(listId) {
 
   document.title = `${list.name.toLowerCase()} - VALE`;
 
-  const heroEl = document.querySelector('.search-toolbar');
+  const heroEl = document.querySelector('.hero');
   if (heroEl) heroEl.style.display = 'none';
 
   if (allPacks.length === 0) {

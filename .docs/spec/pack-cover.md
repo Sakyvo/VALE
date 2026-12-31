@@ -64,11 +64,12 @@ it.
   registered packs included — and verifying each object's ETag before the frontend that
   references it is deployed. `node scripts/upload-assets-all.js --covers-only` does this;
   the default asset pass skips registered packs and would leave old covers in place.
-- On pack detail pages, display the cover immediately below `.sub-card` at its intrinsic
-  aspect ratio, matching the homepage HUD preview. Keep `.texture-grid.preview-card` and
-  the armor viewer canvas visible. Temporarily hide the `inv.png` inventory preview card
-  from the visible layout while keeping its generator, masters, R2 objects and tests
-  intact; the failed GUI preview stays removed.
+- On pack detail pages, display the cover inside `.preview-section` immediately below
+  the `preview` heading and above `.preview-grid`, at its intrinsic 26:7 aspect ratio,
+  matching the homepage HUD preview. Keep `.texture-grid.preview-card` and the armor
+  viewer canvas visible. Temporarily hide the `inv.png` inventory preview card from the
+  visible layout while keeping its generator, masters, R2 objects and tests intact; the
+  failed GUI preview stays removed.
 - `inv.png` is generated from `thumbnails/<pack>/inventory.png`: crop the 176x166 base
   region, composite the `Crafting` label with the repository-hosted Minecraft AE Bold
   subset (`assets/fonts/minecraft-ae.woff2`) instead of the pack's `ascii.png`, then

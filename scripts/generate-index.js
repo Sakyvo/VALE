@@ -104,10 +104,10 @@ function main() {
     if (registry && registry[zipName]) {
       const repo = registry[zipName].repo;
       githubUrl = `https://raw.githubusercontent.com/Sakyvo/${repo}/main/resourcepacks/${encodedName}.zip`;
-      mirrorUrl = `https://ghfast.top/https://raw.githubusercontent.com/Sakyvo/${repo}/main/resourcepacks/${encodedName}.zip`;
+      mirrorUrl = `https://ghproxy.io/https://raw.githubusercontent.com/Sakyvo/${repo}/main/resourcepacks/${encodedName}.zip`;
     } else {
       githubUrl = `https://raw.githubusercontent.com/Sakyvo/VALE/main/resourcepacks/${encodedName}.zip`;
-      mirrorUrl = `https://ghfast.top/https://raw.githubusercontent.com/Sakyvo/VALE/main/resourcepacks/${encodedName}.zip`;
+      mirrorUrl = `https://ghproxy.io/https://raw.githubusercontent.com/Sakyvo/VALE/main/resourcepacks/${encodedName}.zip`;
     }
     const assetBase = resolveAssetBase(assetBaseConfig, e.packId);
     return {

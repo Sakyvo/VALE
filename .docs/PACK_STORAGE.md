@@ -32,7 +32,7 @@
 `scripts/generate-index.js` reads `size` as `fileSize` and generates:
 
 - GitHub: `https://raw.githubusercontent.com/Sakyvo/{repo}/main/resourcepacks/{name}.zip`
-- Mirror: `https://ghfast.top/https://raw.githubusercontent.com/Sakyvo/{repo}/main/resourcepacks/{name}.zip`
+- Mirror: `https://ghproxy.io/https://raw.githubusercontent.com/Sakyvo/{repo}/main/resourcepacks/{name}.zip`
 
 If a registry record is absent, generation falls back to the legacy main-repository path.
 

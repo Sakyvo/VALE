@@ -51,10 +51,10 @@ Do not rely on bundler import order. HTML script order is the dependency graph, 
 
 ## Styling
 
-- Reuse variables from `:root` in `assets/css/style.css`: `--bg`, `--surface`, `--surface-alt`, `--surface-hover`, `--text`, `--border`, `--border-strong`, `--accent`, `--font-ui`, and `--font-mc`.
-- Follow the Windows 10-like contract in `design-system.md`: light neutral surfaces, 1px quiet borders/separators, square corners with controls at most 2px, compact 40–44px light header, no card shadows or hover lifts, and system UI font with Minecraft AE only for pack/List names.
+- Reuse variables from `:root` in `assets/css/style.css`: `--bg`, `--surface`, `--surface-deep`, `--text`, `--border`, `--accent`, `--font-ui`, and `--font-mc`.
+- Follow the blue theme contract in `design-system.md`: blue-gray surfaces, 64px black header, hard black borders, MinecraftAE Soft UI font, hard shadows, square corners everywhere (`--radius-action: 0px`), and centered homepage search over a full-width desktop catalog.
 - Add responsive rules beside the feature's existing CSS. Current breakpoints are primarily 1200px, 900px, 700px, and 600px.
-- Give grids, previews, cards, and icon controls stable dimensions so loading or hover state does not shift layout.
+- Give grids, previews, cards, and icon controls stable dimensions so loading or hover state does not shift layout; pack-card hover uses the 2px lift transition.
 - Avoid inline styles in new reusable UI even though older admin/List markup still contains some.
 
 ## Accessibility And Navigation
@@ -71,5 +71,5 @@ Do not rely on bundler import order. HTML script order is the dependency graph, 
 - Do not bind listeners before the relevant DOM exists.
 - Do not let typing in a homepage/List search rebuild the full result grid; submit on button/Enter, but reset immediately when the field becomes empty.
 - Do not introduce a page-specific visual language that conflicts with `style.css`.
-- Do not reintroduce hard black 1.5px/2px card borders, 6px rounded controls, offset shadows, hover lifts, the old 64px black header, or MinecraftAE Soft as the interface font.
+- Do not reintroduce rounded corners, light neutral Win10 surfaces, 1px quiet borders, flat cards without hover lift, or the system font as the interface font; the blue theme and square corners are current.
 - Do not interpolate untrusted external HTML without sanitization. Existing colored pack names are generated project data, not arbitrary runtime input.
