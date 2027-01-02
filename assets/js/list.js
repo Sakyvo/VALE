@@ -13,11 +13,11 @@ const LIST_PAGE_HTML = `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>list - VALE</title>
   <link rel="icon" type="image/png" href="/favicon.png">
-  <link rel="stylesheet" href="/assets/css/style.css?v=57">
+  <link rel="stylesheet" href="/assets/css/style.css?v=58">
 </head>
 <body>
   <header>
-    <a href="/" class="logo">VALE</a>
+    <a href="/" class="logo"><img class="logo-mark" src="/favicon.png" alt="VALE" width="40" height="40"></a>
     <nav></nav>
   </header>
   <section class="explore-section">
@@ -30,8 +30,8 @@ const LIST_PAGE_HTML = `<!DOCTYPE html>
     <div class="list-grid" id="list-grid"></div>
   </section>
   <footer><p><span class="brand">VALE</span> project</p></footer>
-  <script src="/assets/js/auth.js?v=9"></script>
-  <script src="/assets/js/list.js?v=15"></script>
+  <script src="/assets/js/auth.js?v=10"></script>
+  <script src="/assets/js/list.js?v=16"></script>
 </body>
 </html>`;
 

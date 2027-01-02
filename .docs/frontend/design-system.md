@@ -5,7 +5,10 @@
 
 ## Identity (must survive the refactor)
 
-- Minecraft AE pixel font for pack/List names (8px grid; sizes stay multiples of 8).
+- Minecraft AE Bold pixel font (from `MinecraftAE-Bold.ttf`) for the homepage `VALE` title,
+  pack/List names, and List names (8px grid; sizes stay multiples of 8).
+- The 64px header uses the favicon blue flower mark (`favicon.png`) as its top-left logo
+  instead of the text wordmark.
 - Colored §-code pack names with 1px right black text-shadow.
 - Pixelated texture thumbnails, 26:7 HUD cover ratio, and existing preview image dimensions.
 - Blue-gray page base (`#d4e0ec`) with deeper blue-gray cards (`#dde7f1` / `#b9cadd`).
@@ -32,7 +35,7 @@
 | `--shadow-rest` | `2px 2px 0 rgba(0, 0, 0, .15)` | Hard rest shadow |
 | `--shadow-lift` | `4px 4px 0 rgba(0, 0, 0, .18)` | Hover lift shadow |
 | `--t-fast` / `--t-base` | `100ms` / `180ms` | ease-out transitions |
-| `--font-ui` | `'MinecraftAE Soft', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif` | Interface copy |
+| `--font-ui` | `'Chill Pixels Maximal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif` | Interface copy, tabs, and subpages |
 | `--font-mc` | `'Minecraft AE', var(--font-ui)` | Pack and List names |
 | Spacing scale | 8 / 12 / 16 / 24 / 32 / 48 | No ad-hoc values in new/refactored rules |
 
@@ -53,8 +56,11 @@ interactive elements.
 - Dialogs and feedback: native `alert()` calls use the minimal site toast (bottom-right,
   hard border, hard shadow, auto-dismiss); confirmations stay in-site modals. Errors state
   what happened and what to do next.
-- The old `MinecraftAE Soft` and `Minecraft AE` webfonts are both repository-hosted;
-  `assets/fonts/minecraft-ae-soft.woff2` must remain committed.
+- The repository-hosted webfonts are `Chill Pixels Maximal`
+  (`assets/fonts/chillpixels-maximal.woff2`, subset of
+  `K:\PvP\ChillPixels\ChillPixels-Maximal.otf`) and `Minecraft AE`
+  (`assets/fonts/minecraft-ae.woff2`, subset of `MinecraftAE-Bold.ttf`).
+  `scripts/subset-font.py` regenerates both; the old `MinecraftAE Soft` webfont is retired.
 
 ## Signature element
 
@@ -63,8 +69,8 @@ pixel-font colored pack names and blue-gray HUD-style surfaces.
 
 ## Frontend text and density
 
-- Visible English interface copy is lowercase and uses the `MinecraftAE Soft` UI font;
-  `VALE` and pack names are exceptions. Pack names keep the Minecraft AE font.
+- Visible English interface copy is lowercase and uses the `Chill Pixels Maximal` UI font;
+  the homepage `VALE` title and pack/List names use Minecraft AE Bold.
 - Keep body text at or above 14px. Compact text hierarchy, spacing, and buttons without
   changing cover or preview image dimensions.
 

@@ -16,13 +16,13 @@
   --shadow-lift: 4px 4px 0 rgba(0, 0, 0, .18);
   --t-fast: 100ms;
   --t-base: 180ms;
-  --font-ui: 'MinecraftAE Soft', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+  --font-ui: 'Chill Pixels Maximal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
   --font-mc: 'Minecraft AE', var(--font-ui);
 }
 
 @font-face {
-  font-family: 'MinecraftAE Soft';
-  src: url('../fonts/minecraft-ae-soft.woff2?v=1') format('woff2');
+  font-family: 'Chill Pixels Maximal';
+  src: url('../fonts/chillpixels-maximal.woff2?v=1') format('woff2');
   font-weight: 400;
   font-display: swap;
 }
@@ -126,10 +126,22 @@ header {
 .brand { text-transform: none; }
 
 .logo {
-  font-size: 24px;
-  font-weight: bold;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
   text-decoration: none;
   color: #fff;
+}
+
+.logo-mark {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  transform: scale(2);
+  display: block;
 }
 
 nav { display: flex; gap: 12px; align-items: center; }
@@ -186,8 +198,9 @@ nav { display: flex; gap: 12px; align-items: center; }
 }
 
 .site-title {
+  font-family: var(--font-mc);
   font-size: 48px;
-  font-weight: bold;
+  font-weight: normal;
   letter-spacing: 8px;
   text-indent: 8px;
   margin-bottom: 16px;

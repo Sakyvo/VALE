@@ -1,6 +1,6 @@
 # Subset site webfonts into assets/fonts/:
 #   MinecraftAE-Bold.ttf -> minecraft-ae.woff2   (names: Basic Latin + Latin-1 + every pack/List name char)
-#   HarmonyOS_Sans.ttf   -> harmonyos-sans.woff2 (UI text: Basic Latin + Latin-1, variable wght kept)
+#   ChillPixels-Maximal.otf -> chillpixels-maximal.woff2 (UI text: Basic Latin + Latin-1 + punctuation)
 # Rerun after adding packs or lists whose names contain new non-Latin characters:
 #   python scripts/subset-font.py
 import io
@@ -14,10 +14,10 @@ from fontTools.subset import Options, Subsetter
 from fontTools.ttLib import TTFont
 
 SRC = 'K:/PvP/MinecraftAE-Bold.ttf'
-UI_SRC = 'C:/Users/ASUS/AppData/Local/Microsoft/Windows/Fonts/HarmonyOS_Sans.ttf'
+UI_SRC = 'K:/PvP/ChillPixels/ChillPixels-Maximal.otf'
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 OUT = os.path.join(ROOT, 'assets', 'fonts', 'minecraft-ae.woff2')
-UI_OUT = os.path.join(ROOT, 'assets', 'fonts', 'harmonyos-sans.woff2')
+UI_OUT = os.path.join(ROOT, 'assets', 'fonts', 'chillpixels-maximal.woff2')
 
 chars = set()
 idx = json.load(io.open(os.path.join(ROOT, 'data', 'index.json'), encoding='utf-8'))

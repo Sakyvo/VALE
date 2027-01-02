@@ -143,14 +143,15 @@ test('modals carry the elevated card language with entrance motion', () => {
   assert.match(block(source, '.modal-buttons .btn {'), /margin: 0;/, 'modal buttons drop the default .btn margins');
 });
 
-test('UI font is the repository-hosted MinecraftAE Soft subset', () => {
+test('UI font is the repository-hosted Chill Pixels Maximal subset', () => {
   const source = css();
-  assert.match(rootBlock(source), /--font-ui: 'MinecraftAE Soft', -apple-system/);
-  const face = source.match(/@font-face \{[^}]*MinecraftAE Soft[^}]*\}/);
-  assert.ok(face, '@font-face for MinecraftAE Soft exists');
-  assert.match(face[0], /minecraft-ae-soft\.woff2/);
+  assert.match(rootBlock(source), /--font-ui: 'Chill Pixels Maximal', -apple-system/);
+  const face = source.match(/@font-face \{[^}]*Chill Pixels Maximal[^}]*\}/);
+  assert.ok(face, '@font-face for Chill Pixels Maximal exists');
+  assert.match(face[0], /chillpixels-maximal\.woff2/);
   assert.match(face[0], /font-display: swap;/);
-  assert.equal(fs.existsSync(path.join(ROOT, 'assets', 'fonts', 'minecraft-ae-soft.woff2')), true);
+  assert.equal(fs.existsSync(path.join(ROOT, 'assets', 'fonts', 'chillpixels-maximal.woff2')), true);
+  assert.doesNotMatch(source, /MinecraftAE Soft|minecraft-ae-soft/, 'the old soft UI font is retired');
 });
 
 test('admin/List reusable templates carry no inline style attributes', () => {
@@ -211,9 +212,11 @@ test('mobile: no horizontal overflow escape hatches on the page shell', () => {
   assert.match(mobile, /\.pack-search-box \{[^}]*max-width: 100%/, 'list-detail search box stops using the desktop calc width');
 });
 
-test('letter-spaced display text compensates the trailing gap when centered', () => {
+test('homepage title uses the MinecraftAE Bold pack font with centered letter spacing', () => {
   const source = css();
   const title = block(source, '\n.site-title {');
+  assert.match(title, /font-family: var\(--font-mc\)/);
+  assert.match(title, /font-weight: normal/);
   assert.match(title, /letter-spacing: 8px/);
   assert.match(title, /text-indent: 8px/, 'trailing letter-space is compensated so the title reads centered');
 });
@@ -401,10 +404,10 @@ test('SBI thumbnails size by height so the strip is never cropped', () => {
   assert.match(source, /\.sbi-result-cover \{ height: 100%; \}/, 'mobile result cover keeps the ratio');
 });
 
-test('soft UI font, copy casing, compact controls, and detail cover contract', () => {
+test('Chill Pixels UI font, copy casing, compact controls, and detail cover contract', () => {
   const source = css();
-  assert.match(rootBlock(source), /--font-ui: 'MinecraftAE Soft'/);
-  assert.match(source, /@font-face \{[^}]*font-family: 'MinecraftAE Soft'[^}]*minecraft-ae-soft\.woff2/);
+  assert.match(rootBlock(source), /--font-ui: 'Chill Pixels Maximal'/);
+  assert.match(source, /@font-face \{[^}]*font-family: 'Chill Pixels Maximal'[^}]*chillpixels-maximal\.woff2/);
   assert.match(source, /font-size: 14px/);
   assert.match(source, /text-transform: lowercase/);
   assert.match(source, /\.main-card-info h1,[\s\S]*?text-transform: none/);
@@ -432,7 +435,19 @@ test('header is the 64px black title bar and homepage search is centered full wi
   assert.match(header, /height: 64px/);
   assert.match(header, /background: var\(--bg-header\)/);
   assert.match(header, /border-bottom: 2px solid var\(--border\)/);
-  assert.match(block(source, '\n.logo {'), /color: #fff/);
+  assert.match(block(source, '\n.logo {'), /display: inline-flex/);
+  const mark = block(source, '\n.logo-mark {');
+  assert.match(mark, /width: 40px/);
+  assert.match(mark, /height: 40px/);
+  const read = file => fs.readFileSync(path.join(ROOT, ...file.split('/')), 'utf-8');
+  for (const file of ['index.html', 'pack.html', '404.html', 'admin/index.html', 'l/index.html', 'sbi/index.html', 'sbi/history/index.html']) {
+    assert.match(read(file), /<a href="\/" class="logo"[^>]*><img class="logo-mark" src="\/favicon\.png" alt="VALE"/, file + ' uses the favicon flower header mark');
+    assert.doesNotMatch(read(file), /class="logo"[^>]*>VALE<\/a>/, file + ' retires the text wordmark');
+  }
+  for (const file of fs.readdirSync(path.join(ROOT, 'l')).filter(name => fs.existsSync(path.join(ROOT, 'l', name, 'index.html')))) {
+    assert.match(read('l/' + file + '/index.html'), /class="logo-mark" src="\/favicon\.png"/, 'l/' + file + ' uses the favicon flower header mark');
+  }
+  assert.match(read('assets/js/list.js'), /<img class="logo-mark" src="\/favicon\.png" alt="VALE"/, 'list page template uses the favicon flower header mark');
   const hero = block(source, '\n.hero {');
   assert.match(hero, /text-align: center/);
   const search = block(source, '\n.search-box {');
@@ -464,10 +479,11 @@ test('primary download buttons keep white text on hover and active', () => {
 test('404 and maintenance fallback follow the blue theme', () => {
   const page404 = fs.readFileSync(path.join(ROOT, '404.html'), 'utf-8');
   assert.match(page404, /style\.css\?v=\d+/);
-  assert.match(page404, /class="logo">VALE/);
+  assert.match(page404, /class="logo-mark" src="\/favicon\.png"/);
   const auth = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'auth.js'), 'utf-8');
   assert.match(auth, /background:#d4e0ec/);
-  assert.match(auth, /MinecraftAE Soft/);
+  assert.match(auth, /Chill Pixels Maximal/);
+  assert.match(auth, /chillpixels-maximal\.woff2/);
   assert.match(auth, /service in maintenance/);
 });
 
@@ -486,21 +502,21 @@ test('mirror URLs use ghproxy.io in generator, backfill and generated data', () 
 test('changed shared CSS and JS carry bumped cache versions site-wide', () => {
   const read = file => fs.readFileSync(path.join(ROOT, ...file.split('/')), 'utf-8');
   for (const file of ['index.html', 'pack.html', '404.html', 'admin/index.html', 'l/index.html', 'sbi/index.html', 'sbi/history/index.html']) {
-    assert.match(read(file), /style\.css\?v=57/, file + ' loads style.css?v=57');
+    assert.match(read(file), /style\.css\?v=58/, file + ' loads style.css?v=58');
   }
   for (const file of ['index.html', 'pack.html', 'admin/index.html', 'l/index.html', 'sbi/index.html', 'sbi/history/index.html']) {
-    assert.match(read(file), /auth\.js\?v=9/, file + ' loads auth.js?v=9');
+    assert.match(read(file), /auth\.js\?v=10/, file + ' loads auth.js?v=10');
   }
   assert.match(read('pack.html'), /pack-detail\.js\?v=15/, 'pack.html loads pack-detail.js?v=15');
   for (const file of fs.readdirSync(path.join(ROOT, 'l')).filter(name => fs.existsSync(path.join(ROOT, 'l', name, 'index.html'))) ) {
-    assert.match(read('l/' + file + '/index.html'), /list\.js\?v=15/, 'l/' + file + ' loads list.js?v=15');
+    assert.match(read('l/' + file + '/index.html'), /list\.js\?v=16/, 'l/' + file + ' loads list.js?v=16');
   }
   const listJs = read('assets/js/list.js');
-  assert.match(listJs, /style\.css\?v=57/);
-  assert.match(listJs, /auth\.js\?v=9/);
-  assert.match(listJs, /list\.js\?v=15/);
+  assert.match(listJs, /style\.css\?v=58/);
+  assert.match(listJs, /auth\.js\?v=10/);
+  assert.match(listJs, /list\.js\?v=16/);
   const sampleP = read('p/Eum3_Blue_Edit_by_Kyeick/index.html');
-  assert.match(sampleP, /style\.css\?v=57/);
+  assert.match(sampleP, /style\.css\?v=58/);
   assert.match(sampleP, /pack-detail\.js\?v=15/);
 });
 
