@@ -14,7 +14,7 @@ VALE is a static multi-page site with plain browser JavaScript, one shared CSS f
 
 | Guide | Description | Status |
 |-------|-------------|--------|
-| [Design System](./design-system.md) | Blue theme contract: blue-gray tokens, black 64px header with favicon flower mark, Chill Pixels UI font, hard borders/shadows, square corners, out-of-scope | Active |
+| [Design System](./design-system.md) | Blue theme contract: blue-gray tokens, black 64px header with favicon flower mark, Inter compact UI font, hard borders/shadows, square corners, out-of-scope | Active |
 | [Directory Structure](./directory-structure.md) | Hand-edited sources, generators, and generated outputs | Active |
 | [Component Guidelines](./component-guidelines.md) | Native DOM/template/class conventions and shared styling | Active |
 | [Hook Guidelines](./hook-guidelines.md) | Framework-free lifecycle and data-fetching patterns | Active |

@@ -35,7 +35,8 @@
 | `--shadow-rest` | `2px 2px 0 rgba(0, 0, 0, .15)` | Hard rest shadow |
 | `--shadow-lift` | `4px 4px 0 rgba(0, 0, 0, .18)` | Hover lift shadow |
 | `--t-fast` / `--t-base` | `100ms` / `180ms` | ease-out transitions |
-| `--font-ui` | `'Chill Pixels Maximal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif` | Interface copy, tabs, and subpages |
+| `--font-ui` | `'Chill Pixels Maximal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif` | Longer interface copy and subpages |
+| `--font-ui-compact` | `'Inter', var(--font-ui)` | Navigation, buttons, forms and compact metadata |
 | `--font-mc` | `'Minecraft AE', var(--font-ui)` | Pack and List names |
 | Spacing scale | 8 / 12 / 16 / 24 / 32 / 48 | No ad-hoc values in new/refactored rules |
 
@@ -52,10 +53,14 @@ interactive elements.
 - Primary download buttons keep white text on dark hover/active backgrounds; linked
   buttons do not inherit anchor hover coloring.
 - Pack detail moves `.pack-detail-cover` into `.preview-section`, below the `preview`
-  heading and above the two square preview cards. The `inv.png` preview card stays hidden.
+  heading and above the two square preview cards. The complete section is framed by a 2px
+  black border with 16px padding; the `inv.png` preview card stays hidden.
 - Dialogs and feedback: native `alert()` calls use the minimal site toast (bottom-right,
   hard border, hard shadow, auto-dismiss); confirmations stay in-site modals. Errors state
   what happened and what to do next.
+- The repository-hosted Inter font (`assets/fonts/inter-ui.woff2`, from official
+  `rsms/inter` v4.1 under OFL 1.1) is used only for common controls and compact metadata;
+  the license is kept in `assets/fonts/Inter-OFL.txt`.
 - The repository-hosted webfonts are `Chill Pixels Maximal`
   (`assets/fonts/chillpixels-maximal.woff2`, subset of
   `K:\PvP\ChillPixels\ChillPixels-Maximal.otf`) and `Minecraft AE`
@@ -69,8 +74,9 @@ pixel-font colored pack names and blue-gray HUD-style surfaces.
 
 ## Frontend text and density
 
-- Visible English interface copy is lowercase and uses the `Chill Pixels Maximal` UI font;
-  the homepage `VALE` title and pack/List names use Minecraft AE Bold.
+- Visible English interface copy is lowercase. Compact controls and metadata use Inter;
+  longer UI copy uses Chill Pixels Maximal, and the homepage `VALE` title and pack/List names
+  use Minecraft AE Bold.
 - Keep body text at or above 14px. Compact text hierarchy, spacing, and buttons without
   changing cover or preview image dimensions.
 

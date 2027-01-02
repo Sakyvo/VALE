@@ -17,7 +17,17 @@
   --t-fast: 100ms;
   --t-base: 180ms;
   --font-ui: 'Chill Pixels Maximal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+  --font-ui-compact: 'Inter', var(--font-ui);
   --font-mc: 'Minecraft AE', var(--font-ui);
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('../fonts/inter-ui.woff2?v=1') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  font-optical-sizing: auto;
 }
 
 @font-face {
@@ -54,6 +64,50 @@ body {
   color: var(--text);
   min-height: 100vh;
   overflow-x: hidden;
+}
+
+.nav-btn,
+.nav-status,
+.search-btn,
+.btn,
+.sort-btn,
+.tab-btn,
+button,
+input,
+select,
+textarea,
+label,
+.section-title,
+.back-link,
+.download-section h2,
+.preview-section h2,
+.file-size,
+.sub-card .original-name,
+.in-lists,
+.sbi-mode-toggle,
+.sbi-crops > summary,
+.sbi-debug > summary,
+.sbi-breakdown > summary,
+.sbi-history-list .sbi-no-results,
+.list-card .list-count,
+.list-grid .list-item .meta,
+.overlay-badge,
+.option-note,
+.field-note,
+.sbi-preset-label,
+.sbi-tools-title,
+.sbi-crops-section-title,
+.sbi-crop-label,
+.modal-content > h2,
+.modal-content > h3,
+.modal-buttons,
+.form-group label,
+.upload-group-title,
+.sbi-results-label,
+.sbi-search-meta,
+.sbi-history-meta > :not(.sbi-result-name) {
+  font-family: var(--font-ui-compact);
+  font-optical-sizing: auto;
 }
 
 nav,
@@ -137,10 +191,9 @@ header {
 }
 
 .logo-mark {
-  width: 40px;
-  height: 40px;
-  object-fit: cover;
-  transform: scale(2);
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   display: block;
 }
 
@@ -555,7 +608,11 @@ footer {
   background: #eee;
 }
 
-.preview-section { margin-bottom: 32px; }
+.preview-section {
+  margin-bottom: 32px;
+  padding: 16px;
+  border: 2px solid var(--border);
+}
 
 .preview-grid {
   display: grid;
@@ -1001,6 +1058,10 @@ footer {
 }
 
 .tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
   font-size: 14px;
   border-radius: var(--radius-action);
   font-weight: bold;

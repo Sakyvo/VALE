@@ -52,7 +52,7 @@ Do not rely on bundler import order. HTML script order is the dependency graph, 
 ## Styling
 
 - Reuse variables from `:root` in `assets/css/style.css`: `--bg`, `--surface`, `--surface-deep`, `--text`, `--border`, `--accent`, `--font-ui`, and `--font-mc`.
-- Follow the blue theme contract in `design-system.md`: blue-gray surfaces, 64px black header, hard black borders, Chill Pixels Maximal UI font, hard shadows, square corners everywhere (`--radius-action: 0px`), and centered homepage search over a full-width desktop catalog, and the favicon flower header mark.
+- Follow the blue theme contract in `design-system.md`: blue-gray surfaces; a 64px black header with the fitted favicon flower mark; Inter for compact controls and metadata; Chill Pixels Maximal for longer UI copy; hard borders and shadows; square corners everywhere (`--radius-action: 0px`); centered homepage search over a full-width desktop catalog; and the framed pack-detail preview section.
 - Add responsive rules beside the feature's existing CSS. Current breakpoints are primarily 1200px, 900px, 700px, and 600px.
 - Give grids, previews, cards, and icon controls stable dimensions so loading or hover state does not shift layout; pack-card hover uses the 2px lift transition.
 - Avoid inline styles in new reusable UI even though older admin/List markup still contains some.

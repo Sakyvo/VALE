@@ -143,7 +143,7 @@ test('modals carry the elevated card language with entrance motion', () => {
   assert.match(block(source, '.modal-buttons .btn {'), /margin: 0;/, 'modal buttons drop the default .btn margins');
 });
 
-test('UI font is the repository-hosted Chill Pixels Maximal subset', () => {
+test('long-form UI font is the repository-hosted Chill Pixels Maximal subset', () => {
   const source = css();
   assert.match(rootBlock(source), /--font-ui: 'Chill Pixels Maximal', -apple-system/);
   const face = source.match(/@font-face \{[^}]*Chill Pixels Maximal[^}]*\}/);
@@ -152,6 +152,27 @@ test('UI font is the repository-hosted Chill Pixels Maximal subset', () => {
   assert.match(face[0], /font-display: swap;/);
   assert.equal(fs.existsSync(path.join(ROOT, 'assets', 'fonts', 'chillpixels-maximal.woff2')), true);
   assert.doesNotMatch(source, /MinecraftAE Soft|minecraft-ae-soft/, 'the old soft UI font is retired');
+});
+
+test('common controls and compact metadata use a local Inter font while display text stays unchanged', () => {
+  const source = css();
+  assert.match(rootBlock(source), /--font-ui-compact: 'Inter', var\(--font-ui\);/);
+  const face = source.match(/@font-face \{[^}]*font-family: 'Inter'[^}]*\}/);
+  assert.ok(face, '@font-face for Inter exists');
+  assert.match(face[0], /inter-ui\.woff2/);
+  assert.match(face[0], /font-weight: 100 900/);
+  assert.match(source, /font-optical-sizing: auto/);
+
+  const group = source.match(/([^{}]+)\{[^}]*font-family: var\(--font-ui-compact\);[^}]*\}/);
+  assert.ok(group, 'compact font selector group exists');
+  const selectors = group[1].split(',').map(selector => selector.trim());
+  for (const selector of ['.nav-btn', '.nav-status', '.search-btn', '.btn', '.sort-btn', '.tab-btn', 'button', 'input', 'select', 'textarea', '.file-size', '.sub-card .original-name', '.in-lists', '.sbi-mode-toggle', '.sbi-crops > summary', '.sbi-debug > summary', '.sbi-breakdown > summary', '.sbi-history-list .sbi-no-results', '.list-card .list-count', '.list-grid .list-item .meta', '.overlay-badge', '.option-note', '.field-note', '.sbi-preset-label', '.sbi-tools-title', '.sbi-crops-section-title', '.sbi-crop-label', '.sbi-results-label', '.sbi-search-meta', '.sbi-history-meta > :not(.sbi-result-name)']) {
+    assert.ok(selectors.includes(selector), selector + ' uses the compact font');
+  }
+  assert.equal(fs.existsSync(path.join(ROOT, 'assets', 'fonts', 'inter-ui.woff2')), true);
+  assert.equal(fs.existsSync(path.join(ROOT, 'assets', 'fonts', 'Inter-OFL.txt')), true);
+  assert.match(source, /body \{[\s\S]*?font-family: var\(--font-ui\)/, 'long-form UI text retains Chill Pixels Maximal');
+  assert.match(block(source, '\n.pack-card .name {'), /font-family: var\(--font-mc\)/, 'pack identity keeps Minecraft AE');
 });
 
 test('admin/List reusable templates carry no inline style attributes', () => {
@@ -429,16 +450,46 @@ test('Chill Pixels UI font, copy casing, compact controls, and detail cover cont
   assert.match(detail, /pack\.coloredName \|\| pack\.displayName/);
 });
 
+test('header mark fills its square frame and explore/list tabs center their labels', () => {
+  const source = css();
+  const logo = block(source, '\n.logo-mark {');
+  assert.match(logo, /width: 100%/);
+  assert.match(logo, /height: 100%/);
+  assert.match(logo, /object-fit: contain/);
+  assert.doesNotMatch(logo, /transform:/, 'logo image is not zoom-cropped');
+  const tab = block(source, '\n.tab-btn {');
+  assert.match(tab, /display: inline-flex/);
+  assert.match(tab, /align-items: center/);
+  assert.match(tab, /justify-content: center/);
+  assert.match(tab, /line-height: 1/);
+});
+
+test('pack preview section frames its heading, HUD cover, and preview cards', () => {
+  const source = css();
+  const preview = block(source, '\n.preview-section {');
+  assert.match(preview, /border: 2px solid var\(--border\)/);
+  assert.match(preview, /padding: 16px/);
+  const detail = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'pack-detail.js'), 'utf-8');
+  assert.match(detail, /<div class="preview-section">\s*<h2>preview<\/h2>\s*<img class="pack-detail-cover"[\s\S]*?<div class="preview-grid">/);
+  assert.match(block(source, '\n.pack-detail-cover {'), /width: 100%[\s\S]*?height: auto/);
+  assert.match(block(source, '\n.preview-card {'), /aspect-ratio: 1/);
+});
+
 test('header is the 64px black title bar and homepage search is centered full width', () => {
   const source = css();
   const header = block(source, '\nheader {');
   assert.match(header, /height: 64px/);
   assert.match(header, /background: var\(--bg-header\)/);
   assert.match(header, /border-bottom: 2px solid var\(--border\)/);
-  assert.match(block(source, '\n.logo {'), /display: inline-flex/);
+  const logoFrame = block(source, '\n.logo {');
+  assert.match(logoFrame, /display: inline-flex/);
+  assert.match(logoFrame, /width: 40px/);
+  assert.match(logoFrame, /height: 40px/);
   const mark = block(source, '\n.logo-mark {');
-  assert.match(mark, /width: 40px/);
-  assert.match(mark, /height: 40px/);
+  assert.match(mark, /width: 100%/);
+  assert.match(mark, /height: 100%/);
+  assert.match(mark, /object-fit: contain/);
+  assert.doesNotMatch(mark, /transform:/);
   const read = file => fs.readFileSync(path.join(ROOT, ...file.split('/')), 'utf-8');
   for (const file of ['index.html', 'pack.html', '404.html', 'admin/index.html', 'l/index.html', 'sbi/index.html', 'sbi/history/index.html']) {
     assert.match(read(file), /<a href="\/" class="logo"[^>]*><img class="logo-mark" src="\/favicon\.png" alt="VALE"/, file + ' uses the favicon flower header mark');
@@ -502,7 +553,7 @@ test('mirror URLs use ghproxy.io in generator, backfill and generated data', () 
 test('changed shared CSS and JS carry bumped cache versions site-wide', () => {
   const read = file => fs.readFileSync(path.join(ROOT, ...file.split('/')), 'utf-8');
   for (const file of ['index.html', 'pack.html', '404.html', 'admin/index.html', 'l/index.html', 'sbi/index.html', 'sbi/history/index.html']) {
-    assert.match(read(file), /style\.css\?v=58/, file + ' loads style.css?v=58');
+    assert.match(read(file), /style\.css\?v=59/, file + ' loads style.css?v=59');
   }
   for (const file of ['index.html', 'pack.html', 'admin/index.html', 'l/index.html', 'sbi/index.html', 'sbi/history/index.html']) {
     assert.match(read(file), /auth\.js\?v=10/, file + ' loads auth.js?v=10');
@@ -512,11 +563,11 @@ test('changed shared CSS and JS carry bumped cache versions site-wide', () => {
     assert.match(read('l/' + file + '/index.html'), /list\.js\?v=16/, 'l/' + file + ' loads list.js?v=16');
   }
   const listJs = read('assets/js/list.js');
-  assert.match(listJs, /style\.css\?v=58/);
+  assert.match(listJs, /style\.css\?v=59/);
   assert.match(listJs, /auth\.js\?v=10/);
   assert.match(listJs, /list\.js\?v=16/);
   const sampleP = read('p/Eum3_Blue_Edit_by_Kyeick/index.html');
-  assert.match(sampleP, /style\.css\?v=58/);
+  assert.match(sampleP, /style\.css\?v=59/);
   assert.match(sampleP, /pack-detail\.js\?v=15/);
 });
 
