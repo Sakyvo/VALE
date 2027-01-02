@@ -1,4 +1,4 @@
-Status: in_progress
+Status: done
 
 ## Parent
 
@@ -13,7 +13,7 @@ Complete the shared rollout of the Inter small-UI font, square header mark, cent
 - [x] `.docs/frontend/design-system.md` states the Inter small-control/metadata scope, full-fit favicon mark, and preview outer-frame contract; `.docs/frontend/component-guidelines.md` and `.docs/frontend/index.md` point to the same authority.
 - [x] Tests cover each accepted behavior; targeted tests pass and full `npm test` has no new failures beyond recorded unrelated baseline failures.
 - [x] Every HTML shell and List route uses the bumped `style.css?v=` value, and `node scripts/build.js` regenerates `p/*` without unrelated generated-data churn.
-- [ ] Desktop and narrow browser review covers homepage, Lists, and pack detail; live Pages references the new style asset after deployment.
+- [x] Desktop and narrow browser review covers homepage, Lists, and pack detail; live Pages references the new style asset after deployment.
 
 ## Blocked by
 
